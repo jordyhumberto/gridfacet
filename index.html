@@ -144,6 +144,9 @@
       @media (max-width: 760px) { #hint { left: 50%; max-width: calc(100vw - 24px); bottom: 8px; font-size: 13px; } }
       #status { color: #ffb020; }
       #status:empty { display: none; }
+      #rulerLabel { position: fixed; transform: translate(-50%, -50%); pointer-events: none; padding: 2px 8px; border-radius: 6px; background: rgba(20, 22, 27, 0.9); border: 1px solid #40e0ff; color: #e6e8ee; font-size: 12px; text-align: center; white-space: nowrap; }
+      #rulerLabel b { display: block; font-size: 15px; color: #40e0ff; }
+      #rulerLabel[hidden] { display: none; }
       #hud details > summary { cursor: pointer; color: #9aa1b2; user-select: none; }
       #hud details[open] > summary { margin-bottom: 6px; }
       #hud details .row { margin-bottom: 6px; }
@@ -151,6 +154,7 @@
   </head>
   <body>
     <div id="app"></div>
+    <div id="rulerLabel" hidden><b></b><span></span></div>
     <div id="marquee"></div>
     <div id="faceEditor" hidden role="dialog" aria-label="Editor de cara en plano">
       <div id="faceEditorBox">
@@ -668,6 +672,7 @@
             <label data-shortcut="toggleWire" title="Las caras de las piezas. {key} alterna entre la vista normal y solo líneas"><input type="checkbox" data-viewpart="faces" checked /> Caras</label>
             <label title="Las aristas de las caras y los segmentos sueltos"><input type="checkbox" data-viewpart="edges" checked /> Segmentos</label>
             <label title="Un punto en cada vértice. En Malla, al desmarcarlo siguen a la vista los vértices elegidos"><input type="checkbox" data-viewpart="vertices" /> Vértices</label>
+            <label title="En Malla, con dos vértices elegidos muestra la distancia entre ellos y la diferencia en X, Y y Z, en celdas"><input type="checkbox" id="rulerToggle" checked /> Regla</label>
           </div>
           <div class="row" id="sizeRow" title="Tamaño de la sala: celdas por lado">
             <small>Tamaño:</small>

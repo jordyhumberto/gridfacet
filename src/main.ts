@@ -30,6 +30,7 @@ import { downloadBlob, exportGlb } from './render/glb';
 import { TextureLayer } from './render/textures';
 import { PieceBatches } from './render/batches';
 import { createPieceObject, disposeObject, setHighlight, setSmoothShading, setViewVisible } from './render/meshes';
+import { formatDelta, formatLength, measure } from './core/measure';
 import { SOLID_VIEW, setViewPart, toggleLines, visibleParts, type ViewPart, type ViewParts } from './core/viewParts';
 import { ModelScene } from './scene';
 import { Selection } from './selection';
@@ -2548,6 +2549,10 @@ function hintText(): string {
     case 'paint':
       return 'Clic en una cara para pintarla con el color elegido';
     case 'mesh':
+      if (meshTool.ruler) {
+        const m = measure(...meshTool.ruler);
+        return `2 vértices · distancia ${formatLength(m.distance)} · ${formatDelta(m)}`;
+      }
       return meshTool.count === 0 ? 'Clic en un vértice para elegirlo y arrástralo para moverlo (Ctrl+arrastrar en vacío: recuadro)' : `${meshTool.count} vértice(s): arrastra o usa Supr (las flechas mueven la cámara)`;
     case 'vertex':
       return 'Clic en un punto amarillo para crear un punto guía';
@@ -3063,6 +3068,27 @@ for (const type of ['pointerdown', 'pointermove', 'pointerup', 'wheel', 'keydown
   window.addEventListener(type, wakeRender, { capture: true, passive: true });
 }
 document.addEventListener('visibilitychange', wakeRender);
+// El rótulo de la regla va encima del dibujo, en el punto medio entre los dos vértices.
+const rulerLabel = document.getElementById('rulerLabel')!;
+function drawRuler(): void {
+  const ends = mode === 'mesh' ? meshTool.ruler : null;
+  const middle = ends && new THREE.Vector3(...ends[0]).add(new THREE.Vector3(...ends[1])).multiplyScalar(0.5).project(camera);
+  rulerLabel.hidden = !middle || middle.z > 1;
+  if (!ends || !middle || rulerLabel.hidden) return;
+  const m = measure(...ends);
+  const rect = renderer.domElement.getBoundingClientRect();
+  rulerLabel.style.left = `${rect.left + ((middle.x + 1) / 2) * rect.width}px`;
+  rulerLabel.style.top = `${rect.top + ((1 - middle.y) / 2) * rect.height}px`;
+  rulerLabel.firstElementChild!.textContent = formatLength(m.distance);
+  rulerLabel.lastElementChild!.textContent = formatDelta(m);
+}
+document.getElementById('rulerToggle')!.addEventListener('change', (e) => {
+  const box = e.target as HTMLInputElement;
+  meshTool.setRuler(box.checked);
+  syncButtons();
+  box.blur();
+});
+
 renderer.setAnimationLoop((now) => {
   const dt = Math.min((now - lastFrame) / 1000, 0.1);
   lastFrame = now;
@@ -3077,4 +3103,5 @@ renderer.setAnimationLoop((now) => {
   lastRendered = now;
   renderer.render(scene3d, camera);
   drawCompass();
+  drawRuler();
 });
