@@ -387,6 +387,14 @@ export class MeshTool {
     this.host.onSelectionChange();
   }
 
+  private showDots = true;
+
+  /** Sin puntos solo quedan a la vista los elegidos y el que está bajo el cursor (se pueden seguir eligiendo todos). */
+  setShowVertices(on: boolean): void {
+    this.showDots = on;
+    if (this.active) this.paint();
+  }
+
   get seesBehind(): boolean {
     return this.seeBehind;
   }
@@ -652,9 +660,10 @@ export class MeshTool {
     const colors: number[] = [];
     const color = new THREE.Color();
     for (const { piece, position, key } of this.shown) {
-      positions.push(position[0], position[1], position[2]);
       const selected = this.selection.get(piece.id)?.has(key) ?? false;
       const hovered = this.hover?.piece.id === piece.id && this.hover.key === key;
+      if (!this.showDots && !selected && !hovered) continue;
+      positions.push(position[0], position[1], position[2]);
       color.set(hovered ? HOVER_COLOR : selected ? SELECTED_COLOR : this.unpaired.has(`${piece.id}:${key}`) ? UNPAIRED_COLOR : NORMAL_COLOR);
       colors.push(color.r, color.g, color.b);
     }

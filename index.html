@@ -661,8 +661,13 @@
             <label data-shortcut="toggleOrtho" title="Sin perspectiva: las líneas paralelas se ven paralelas, ideal para modelar de frente, de lado y desde arriba ({key}). Las vistas del teclado numérico la activan"><input type="checkbox" id="orthoToggle" /> Ortográfica</label>
             <label title="Muestra u oculta la cuadrícula del suelo y las paredes"><input type="checkbox" id="gridToggle" checked /> Rejilla</label>
             <button id="showHidden" data-shortcut="showHidden" hidden title="{key}">Mostrar ocultas</button>
-            <label data-shortcut="toggleWire" title="Solo aristas y vértices, sin caras ({key})"><input type="checkbox" id="wireToggle" /> Solo líneas</label>
             <label title="Redondea el aspecto de las formas curvas (no cambia la geometría ni el GLB)"><input type="checkbox" id="smoothToggle" /> Suave</label>
+          </div>
+          <div class="row" id="viewParts">
+            <small>Ver:</small>
+            <label data-shortcut="toggleWire" title="Las caras de las piezas. {key} alterna entre la vista normal y solo líneas"><input type="checkbox" data-viewpart="faces" checked /> Caras</label>
+            <label title="Las aristas de las caras y los segmentos sueltos"><input type="checkbox" data-viewpart="edges" checked /> Segmentos</label>
+            <label title="Un punto en cada vértice. En Malla, al desmarcarlo siguen a la vista los vértices elegidos"><input type="checkbox" data-viewpart="vertices" /> Vértices</label>
           </div>
           <div class="row" id="sizeRow" title="Tamaño de la sala: celdas por lado">
             <small>Tamaño:</small>

@@ -3,7 +3,8 @@ import * as THREE from 'three';
 import { triangulateFace } from '../core/convex';
 import { FACE_BEHIND, FACE_DOUBLE, FACE_UNLIT, faceColorOf, piecePoints, type Piece } from '../core/piece';
 import { allowUnlit, edgeKey, faceVertexNormals, smoothEdges } from './shading';
-import { wireColor } from './meshes';
+import { vertexMaterial, wireColor } from './meshes';
+import type { Visible } from '../core/viewParts';
 
 /** Lado de cada zona, en celdas. Cambiar una pieza solo reconstruye la malla de su zona. */
 const CHUNK_SIZE = 8;
@@ -35,15 +36,14 @@ export class PieceBatches {
   private material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.7, metalness: 0 });
   private behindMaterial = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.7, metalness: 0, depthWrite: false });
   private lineMaterial = new THREE.LineBasicMaterial({ vertexColors: true });
-  private pointMaterial = new THREE.PointsMaterial({ color: 0xe6e8ee, size: 5, sizeAttenuation: false });
-  private wireframe = false;
+  private pointMaterial = vertexMaterial(0xe6e8ee);
+  private view: Visible = { faces: true, edges: true, vertices: false };
 
   constructor() {
     allowUnlit(this.material);
     allowUnlit(this.behindMaterial);
   }
 
-  /** Vista de solo líneas y vértices: se ocultan las caras (siguen siendo apuntables) y las aristas toman el color de cada pieza. */
   private smooth = false;
 
   setSmooth(on: boolean): void {
@@ -52,9 +52,10 @@ export class PieceBatches {
     for (const chunk of this.chunks.values()) chunk.dirty = true;
   }
 
-  setWireframe(on: boolean): void {
-    if (on === this.wireframe) return;
-    this.wireframe = on;
+  /** Qué se dibuja. Las caras ocultas siguen siendo apuntables; sin ellas, las aristas toman el color de cada pieza. */
+  setView(view: Visible): void {
+    if (view.faces === this.view.faces && view.edges === this.view.edges && view.vertices === this.view.vertices) return;
+    this.view = view;
     for (const chunk of this.chunks.values()) chunk.dirty = true;
   }
 
@@ -141,9 +142,9 @@ export class PieceBatches {
     const line = new THREE.Color();
 
     for (const piece of chunk.pieces.values()) {
-      const edge = this.wireframe ? line.set(wireColor(piece.color)) : OUTLINE;
+      const edge = this.view.faces ? OUTLINE : line.set(wireColor(piece.color));
       const vertexNormals = faceVertexNormals(piece, this.smooth);
-      const hideEdges = this.smooth && !this.wireframe ? smoothEdges(piece) : null;
+      const hideEdges = this.smooth && this.view.faces ? smoothEdges(piece) : null;
       const seen = new Set<string>();
       for (const [faceIndex, face] of piece.faces.entries()) {
         color.set(faceColorOf(piece, faceIndex));
@@ -170,7 +171,7 @@ export class PieceBatches {
             linePositions.push(a[0], a[1], a[2], b[0], b[1], b[2]);
             lineColors.push(edge.r, edge.g, edge.b, edge.r, edge.g, edge.b);
           }
-          if (this.wireframe) {
+          if (this.view.vertices) {
             const key = vertexKey(a);
             if (!seen.has(key)) {
               seen.add(key);
@@ -183,7 +184,7 @@ export class PieceBatches {
       for (const [a, b] of piece.segments ?? []) {
         linePositions.push(a[0], a[1], a[2], b[0], b[1], b[2]);
         lineColors.push(edge.r, edge.g, edge.b, edge.r, edge.g, edge.b);
-        if (this.wireframe) {
+        if (this.view.vertices) {
           for (const p of [a, b]) {
             const key = vertexKey(p);
             if (seen.has(key)) continue;
@@ -200,9 +201,10 @@ export class PieceBatches {
     replaceGeometry(chunk.behind, { position: behindPositions, normal: behindNormals, color: behindColors }, { unlit: behindUnlit });
     replaceGeometry(chunk.outline, { position: linePositions, color: lineColors });
     replaceGeometry(chunk.points, { position: vertexPositions });
-    chunk.mesh.visible = !this.wireframe;
-    chunk.behind.visible = !this.wireframe;
-    chunk.points.visible = this.wireframe;
+    chunk.mesh.visible = this.view.faces;
+    chunk.behind.visible = this.view.faces;
+    chunk.outline.visible = this.view.edges;
+    chunk.points.visible = this.view.vertices;
   }
 }
 

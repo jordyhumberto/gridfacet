@@ -29,7 +29,8 @@ import { createAnimationPanel } from './ui/animationPanel';
 import { downloadBlob, exportGlb } from './render/glb';
 import { TextureLayer } from './render/textures';
 import { PieceBatches } from './render/batches';
-import { createPieceObject, disposeObject, isWireframeView, setHighlight, setSmoothShading, setWireframeView } from './render/meshes';
+import { createPieceObject, disposeObject, setHighlight, setSmoothShading, setViewVisible } from './render/meshes';
+import { SOLID_VIEW, setViewPart, toggleLines, visibleParts, type ViewPart, type ViewParts } from './core/viewParts';
 import { ModelScene } from './scene';
 import { Selection } from './selection';
 import type { Guides } from './core/guides';
@@ -2237,6 +2238,7 @@ function setMode(next: Mode): void {
   if (mode === 'outline') outlineTool.activate();
   if (mode === 'vertex') vertexTool.activate();
   if (mode === 'mesh') meshTool.activate();
+  applyView();
   placement.clear();
   syncButtons();
   syncCutActions();
@@ -2746,7 +2748,6 @@ syncSymmetry();
 setGridSize(gridSize);
 statusEl.textContent = '';
 
-// Vista de solo líneas y vértices: sin caras, para ver la estructura.
 function setSmooth(on: boolean): void {
   setSmoothShading(on);
   batches.setSmooth(on);
@@ -2764,9 +2765,20 @@ function setSmooth(on: boolean): void {
 }
 document.getElementById('smoothToggle')!.addEventListener('change', (e) => setSmooth((e.target as HTMLInputElement).checked));
 
-function setWireframe(on: boolean): void {
-  setWireframeView(on);
-  batches.setWireframe(on);
+// Qué se ve de las piezas (casillas Caras, Segmentos y Vértices).
+let viewParts: ViewParts = { ...SOLID_VIEW };
+let drawnView = '';
+const viewBoxes = [...document.querySelectorAll<HTMLInputElement>('[data-viewpart]')];
+
+function applyView(): void {
+  const seen = visibleParts(viewParts, mode === 'mesh');
+  for (const box of viewBoxes) box.checked = seen[box.dataset.viewpart as ViewPart];
+  meshTool.setShowVertices(seen.vertices);
+  const drawn = JSON.stringify(seen);
+  if (drawn === drawnView) return;
+  drawnView = drawn;
+  setViewVisible(seen);
+  batches.setView(seen);
   // Las piezas elegidas son objetos propios: se recrean para que tomen la vista nueva.
   for (const object of objects.values()) {
     scene3d.remove(object);
@@ -2774,12 +2786,24 @@ function setWireframe(on: boolean): void {
   }
   objects.clear();
   selection.notify();
-  const box = document.getElementById('wireToggle') as HTMLInputElement;
-  box.checked = on;
-  box.blur();
-  statusEl.textContent = on ? 'Vista de líneas y vértices (W para volver)' : 'Vista sólida';
 }
-document.getElementById('wireToggle')!.addEventListener('change', (e) => setWireframe((e.target as HTMLInputElement).checked));
+
+for (const box of viewBoxes) {
+  box.addEventListener('change', () => {
+    const next = setViewPart(viewParts, mode === 'mesh', box.dataset.viewpart as ViewPart, box.checked);
+    if (next) viewParts = next;
+    else statusEl.textContent = 'Tiene que quedar algo a la vista: caras, segmentos o vértices';
+    applyView();
+    box.blur();
+  });
+}
+
+function toggleWireView(): void {
+  viewParts = toggleLines(viewParts);
+  applyView();
+  statusEl.textContent = viewParts.faces ? 'Vista sólida' : 'Vista de líneas y vértices (W para volver)';
+}
+applyView();
 
 // Tras usar un botón o el selector se suelta el foco; si no, Enter o la barra espaciadora los volverían a activar.
 document.addEventListener('click', (e) => {
@@ -2878,7 +2902,7 @@ const keyActions: KeyActions = {
     setOrthographic(camera.fov !== ORTHO_FOV);
   },
   toggleHud: () => toggleHud(),
-  toggleWire: () => setWireframe(!isWireframeView()),
+  toggleWire: () => toggleWireView(),
   // Alt+O muestra solo las piezas ocultas una a una: las de capas ocultas siguen ocultas (se muestran con el botón «Mostrar ocultas» o el ojo de la capa).
   showHidden: () => showHidden([...hidden].filter((id) => { const piece = model.get(id); return !piece || !layers.isHidden(piece); })),
   // Con selección, las flechas mueven las piezas (Ctrl duplica el paso: de un cuarto a media celda); sin ella, o en las herramientas de marcar puntos y en Malla, mueven la cámara.
