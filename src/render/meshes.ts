@@ -2,6 +2,7 @@ import { vertexKey } from '../core/key';
 import * as THREE from 'three';
 import { triangulateFace } from '../core/convex';
 import { FACE_BEHIND, FACE_DOUBLE, FACE_UNLIT, faceColorOf, piecePoints, type Piece } from '../core/piece';
+import type { Visible } from '../core/viewParts';
 import { allowUnlit, edgeKey, faceVertexNormals, smoothEdges } from './shading';
 
 /** Geometría sin indexar con normales planas; cada cara se triangula (en abanico si es convexa). */
@@ -40,12 +41,11 @@ export function pieceGeometry(piece: Piece, behind = false): THREE.BufferGeometr
   return geometry;
 }
 
-/** Vista de solo líneas y vértices: las caras se ocultan y las aristas toman el color de la pieza. */
-let wireframe = false;
-export const setWireframeView = (on: boolean): void => {
-  wireframe = on;
+/** Qué se dibuja de cada pieza. Sin caras, las aristas toman el color de la pieza. */
+let view: Visible = { faces: true, edges: true, vertices: false };
+export const setViewVisible = (next: Visible): void => {
+  view = next;
 };
-export const isWireframeView = (): boolean => wireframe;
 
 /** Sombreado suave: las caras vecinas que forman poco ángulo comparten normales y se ven redondeadas. */
 let smoothShading = false;
@@ -64,7 +64,7 @@ export function wireColor(color: number): number {
 
 export function pieceOutline(piece: Piece, color = OUTLINE_COLOR): THREE.LineSegments {
   const points: number[] = [];
-  const hide = smoothShading && !wireframe ? smoothEdges(piece) : null;
+  const hide = smoothShading && view.faces ? smoothEdges(piece) : null;
   for (const face of piece.faces) {
     for (let i = 0; i < face.length; i++) {
       const a = face[i];
@@ -94,7 +94,16 @@ export function pieceVertices(piece: Piece): THREE.Points {
   }
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
-  return new THREE.Points(geometry, new THREE.PointsMaterial({ color: POINT_COLOR, size: 5, sizeAttenuation: false }));
+  return new THREE.Points(geometry, vertexMaterial(POINT_COLOR));
+}
+
+/** Puntos de vértice: se acercan un poco a la cámara (sin moverse en pantalla) para que su propia cara no los corte por la mitad. */
+export function vertexMaterial(color: number): THREE.PointsMaterial {
+  const material = new THREE.PointsMaterial({ color, size: 5, sizeAttenuation: false });
+  material.onBeforeCompile = (shader) => {
+    shader.vertexShader = shader.vertexShader.replace('#include <project_vertex>', `#include <project_vertex>\n  mvPosition.xyz *= 0.9940;\n  gl_Position = projectionMatrix * mvPosition;`);
+  };
+  return material;
 }
 
 /** Malla con contorno; `userData.pieceId` permite volver de un clic a la pieza. */
@@ -126,15 +135,17 @@ export function createPieceObject(piece: Piece, ghost = false): THREE.Group {
     behindMesh.renderOrder = -1;
     behindMesh.userData.pieceId = piece.id;
   }
-  // Los fantasmas y avisos (vistas previas) conservan sus caras translúcidas incluso en la vista de líneas.
-  const wire = wireframe && !ghost;
-  mesh.visible = !wire;
+  // Los fantasmas y avisos (vistas previas) conservan sus caras y su contorno sea cual sea la vista.
+  const faces = ghost || view.faces;
+  mesh.visible = faces;
   if (behindMesh) {
-    behindMesh.visible = !wire;
+    behindMesh.visible = faces;
     group.add(behindMesh);
   }
-  group.add(mesh, pieceOutline(piece, wire ? wireColor(piece.color) : OUTLINE_COLOR));
-  if (wire) group.add(pieceVertices(piece));
+  const outline = pieceOutline(piece, faces ? OUTLINE_COLOR : wireColor(piece.color));
+  outline.visible = ghost || view.edges;
+  group.add(mesh, outline);
+  if (view.vertices && !ghost) group.add(pieceVertices(piece));
   group.userData.pieceId = piece.id;
   return group;
 }
@@ -146,6 +157,8 @@ export function setHighlight(object: THREE.Object3D, on: boolean): void {
       (child.material as THREE.MeshStandardMaterial).emissive.setHex(on ? 0x5a3d00 : 0x000000);
     } else if (child instanceof THREE.LineSegments) {
       (child.material as THREE.LineBasicMaterial).color.setHex(on ? 0xffb020 : (child.userData.baseColor as number) ?? OUTLINE_COLOR);
+    } else if (child instanceof THREE.Points) {
+      (child.material as THREE.PointsMaterial).color.setHex(on ? 0xffb020 : POINT_COLOR);
     }
   });
 }

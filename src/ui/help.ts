@@ -25,7 +25,7 @@ export const VIEW_GUIDE: [string, string][] = [
   ['Rueda', 'acercar / alejar'],
   ['Flechas', 'mover la cámara (Ctrl: más rápido)'],
   ['X / Y / Z', 'simetría en ese eje (siempre, en todas las herramientas, también en Malla; no durante un arrastre o un giro a medias)'],
-  ['W', 'alambre'],
+  ['W', 'solo líneas / vista normal'],
   ['H', 'ocultar el menú'],
   ['Ctrl+Z / Ctrl+Y', 'deshacer / rehacer'],
 ];
