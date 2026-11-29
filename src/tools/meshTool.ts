@@ -310,6 +310,10 @@ export class MeshTool {
     this.points.renderOrder = 999;
     this.points.frustumCulled = false;
     this.overlay.add(this.points);
+    this.rulerLine.renderOrder = 998;
+    this.rulerLine.frustumCulled = false;
+    this.rulerLine.visible = false;
+    this.overlay.add(this.rulerLine);
     this.guide.renderOrder = 998;
     this.guide.frustumCulled = false;
     this.guide.visible = false;
@@ -388,6 +392,36 @@ export class MeshTool {
   }
 
   private showDots = true;
+  private rulerOn = true;
+  private rulerLine = new THREE.Line(new THREE.BufferGeometry(), new THREE.LineDashedMaterial({ color: 0x40e0ff, dashSize: 0.12, gapSize: 0.08, depthTest: false, transparent: true }));
+  private rulerEnds: [Vec3, Vec3] | null = null;
+
+  /** Los dos vértices que mide la regla: solo con la herramienta encendida y exactamente dos elegidos. */
+  get ruler(): [Vec3, Vec3] | null {
+    return this.active && this.rulerOn ? this.rulerEnds : null;
+  }
+
+  setRuler(on: boolean): void {
+    this.rulerOn = on;
+    if (this.active) this.paint();
+  }
+
+  private updateRuler(): void {
+    const ends: Vec3[] = [];
+    if (this.rulerOn && this.count === 2) {
+      const seen = new Set<string>();
+      for (const { piece, position, key } of this.shown) {
+        if (seen.has(`${piece.id}:${key}`) || !this.selection.get(piece.id)?.has(key)) continue;
+        seen.add(`${piece.id}:${key}`);
+        ends.push(position);
+      }
+    }
+    this.rulerEnds = ends.length === 2 ? [ends[0], ends[1]] : null;
+    this.rulerLine.visible = this.rulerEnds !== null;
+    if (!this.rulerEnds) return;
+    this.rulerLine.geometry.setFromPoints(this.rulerEnds.map((p) => new THREE.Vector3(...p)));
+    this.rulerLine.computeLineDistances();
+  }
 
   /** Sin puntos solo quedan a la vista los elegidos y el que está bajo el cursor (se pueden seguir eligiendo todos). */
   setShowVertices(on: boolean): void {
@@ -656,6 +690,7 @@ export class MeshTool {
   }
 
   private paint(): void {
+    this.updateRuler();
     const positions: number[] = [];
     const colors: number[] = [];
     const color = new THREE.Color();
