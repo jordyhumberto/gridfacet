@@ -223,6 +223,7 @@ export function createMeshPanel(host: MeshPanelHost): MeshPanel {
       else if (action === 'growedge') meshTool.growFaceFromEdge();
       else if (action === 'connect') meshTool.connectSelected();
       else if (action === 'ring') meshTool.ringCutSelected();
+      else if (action === 'separate') meshTool.separateSelected();
       else if (action === 'bevel') meshTool.bevelSelected();
       else if (action === 'dissolve') meshTool.dissolveSelected();
       else if (action === 'straighten') meshTool.straightenSelected();

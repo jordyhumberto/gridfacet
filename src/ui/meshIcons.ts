@@ -39,6 +39,7 @@ const SHAPES: Record<string, string> = {
   bevelSize: '<path d="M4 20V10l6-6h10"/><path d="M3 3l5 5M4 8h4V4"/>',
   bevel: '<path d="M4 20V10l6-6h10M4 20h16V4"/>',
   ring: '<path d="M4 4h16v16H4zM12 4v16"/><path stroke-dasharray="3 2" d="M4 12h16"/>',
+  separate: '<path d="M4 3h16v7H4zM4 14h16v7H4z"/><path stroke-dasharray="3 2" d="M2 12h20"/>',
   connect: `<path d="M4 4h16v16H4z" stroke-opacity="0.5"/><path d="M4 20L20 4"/>${dot(4, 20)}${dot(20, 4)}`,
   dissolve: `<path stroke-dasharray="3 3" d="M5 19L19 5"/>${dot(5, 19)}${dot(19, 5)}<path d="M14 15l6 6M20 15l-6 6"/>`,
   triangulate: '<path d="M4 4h16v16H4zM4 20L20 4"/>',

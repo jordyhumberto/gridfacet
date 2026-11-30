@@ -5,6 +5,7 @@ export const MESH_NEEDS: Record<string, number | 'face'> = {
   weld: 0,
   merge: 2,
   ring: 2,
+  separate: 3,
   bevel: 2,
   face: 3,
   fillhole: 1,
@@ -40,6 +41,7 @@ export interface MeshSituation {
 const WHAT: Record<string, string> = {
   merge: '2 o más vértices de la misma pieza',
   ring: 'los 2 vértices de una arista',
+  separate: 'un contorno de 3 o más vértices de la misma pieza',
   bevel: 'los 2 vértices de una arista',
   dissolve: 'los 2 vértices de un segmento',
   growedge: 'los 2 vértices de un segmento',
