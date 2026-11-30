@@ -4,6 +4,7 @@ import { faceNormal, type Piece, type Vec3 } from '../core/piece';
 import { MIRROR_TOLERANCE, pieceKey, reflectPiece, reflections, symmetrize, type Reflection, type Symmetry } from '../core/symmetry';
 import { triangulateFace } from '../core/convex';
 import { collapses } from '../core/selfIntersect';
+import { separatePiece, type SeparateFailure } from '../core/separate';
 import { ringCut, bevelEdge, triangulateFaces, edgeLoop, pieceEdges, fillHoles, connectVertices, addSegment, dissolveEdge, slideSegment, straightenVertices, alignVertices, flattenVertices, flattenWarped, warpedFaces, finFaces, flagFins, splitFacesAtCenter, addFace, deleteFaces, deleteVertices, extrudeEdge, extrudeFaces, tipVertices, vertexNormal, facesWithin, flipFaces, mergeVertices, weldVertices, placeVertices, rotateAbout, scaleAbout, setFaceFlags, splitEdge, addMirrorPairOnFace, addVertexOnFace, taperPoint, twistPoint, bendPoint, uniqueVertices, vertexKey } from '../core/vertices';
 import type { ModelScene } from '../scene';
 
@@ -92,6 +93,12 @@ type VertexSelection = Map<number, Set<string>>;
 
 /** Una pieza que se mueve en el arrastre: su estado inicial, qué vértices lleva y cómo se transforma el desplazamiento. */
 /** Un grupo de vértices de una pieza que se mueven juntos: los elegidos, o las imágenes en espejo de una reflexión. */
+const SEPARATE_MESSAGES: Record<SeparateFailure, string> = {
+  open: 'Separar: el contorno no cierra; elige 3 o más vértices de una misma pieza que den la vuelta completa, cada uno unido al siguiente por una arista o a través de una cara',
+  nodivide: 'Separar: ese contorno no divide la pieza en dos; tiene que dar la vuelta completa alrededor de la parte que quieres desprender',
+  flat: 'Separar: una de las dos partes quedaría plana, sin volumen (por ejemplo, las esquinas de una sola cara)',
+};
+
 interface Part {
   keys: Set<string>;
   /** Todos los vértices del grupo, también los que ya cuenta otro grupo de la misma pieza (`keys` solo trae los que no se repiten). */
@@ -1814,6 +1821,46 @@ export class MeshTool {
       return result ? sameId(result, piece) : null;
     }, keepPosition);
     this.host.status(any ? `Invertir cara: ${count} cara(s) dadas la vuelta` : 'Invertir cara: elige todos los vértices de la cara');
+  }
+
+  /**
+   * Separa en dos piezas por el contorno cerrado de los vértices elegidos (con simetría, también por el contorno espejo), en un solo paso de deshacer.
+   * No queda nada elegido: las dos piezas nacen en el mismo sitio y cada una se mueve después con la herramienta Elegir.
+   */
+  separateSelected(): void {
+    if (this.busy) return;
+    const removed: Piece[] = [];
+    const added: Piece[] = [];
+    let failure: SeparateFailure = 'open';
+    for (const target of this.buildTargets()) {
+      const pieces = [target.original];
+      for (const part of target.parts) {
+        // El lado elegido va en el orden en que se eligieron sus vértices; la imagen en espejo no tiene orden propio.
+        const order = part.mirror ? [...part.full] : [...(this.selection.get(target.original.id) ?? [])];
+        const index = pieces.findIndex((piece) => {
+          const present = new Set(uniqueVertices(piece).map(vertexKey));
+          return order.every((key) => present.has(key));
+        });
+        if (index < 0) continue;
+        const result = separatePiece(pieces[index], order);
+        if (result.ok) pieces.splice(index, 1, result.main, result.part);
+        else if (!part.mirror) failure = result.reason;
+      }
+      if (pieces.length === 1) continue;
+      removed.push(target.original);
+      added.push(...pieces);
+    }
+    if (added.length === 0) {
+      this.host.status(SEPARATE_MESSAGES[failure]);
+      return;
+    }
+    const before = cloneSelection(this.selection);
+    const depthBefore = this.host.model.undoDepth;
+    this.host.model.apply({ added, removed });
+    this.selection = new Map();
+    if (this.host.model.undoDepth > depthBefore) this.record(before);
+    this.refresh();
+    this.host.status(`Separar: quedan ${added.length} piezas en el mismo sitio; con Elegir (S) puedes mover cada una`);
   }
 
   /** Corta por la mitad el anillo de caras que atraviesa la arista entre dos vértices elegidos; los vértices nuevos quedan elegidos para moverlos o escalarlos juntos. */
