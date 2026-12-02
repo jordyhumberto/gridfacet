@@ -6,7 +6,7 @@ import { type BrushOptions, type PixelEdit, copyRegion, editRegion, paintCell, p
 /** Lo que el editor necesita de la aplicación: las herramientas elegidas y cómo llevar el resultado al modelo. */
 export interface FaceEditorHost {
   tool(): string;
-  size(): number;
+  size(e?: PointerEvent): number;
   /** Forma del pincel y espejo dentro de la cara. */
   brush(): BrushOptions;
   color(): number;
@@ -29,6 +29,8 @@ export class FaceEditor {
   private faceIndex = 0;
   private texture: FaceTexture = { w: 1, h: 1, pixels: [CLEAR] };
   private scale = 8;
+  /** Último puntero del trazo: de él sale la presión del lápiz. */
+  private pointer: PointerEvent | undefined;
   private stroke: { texture: FaceTexture; changed: boolean; state: StrokeState } | null = null;
   /** Región elegida con la herramienta Seleccionar: es la que mueve Mover y la que se ve con borde discontinuo. */
   private selection: Rect | null = null;
@@ -176,6 +178,7 @@ export class FaceEditor {
       this.close();
       return;
     }
+    this.pointer = e;
     const cell = this.cellAt(e);
     if (modAlt(e)) {
       this.host.pickColor(visibleColor(this.texture, cell.x, cell.y, faceColorOf(this.piece, this.faceIndex)));
@@ -191,6 +194,7 @@ export class FaceEditor {
   }
 
   private move(e: PointerEvent): void {
+    this.pointer = e;
     if (this.stroke) this.paint(this.cellAt(e));
   }
 
@@ -210,7 +214,7 @@ export class FaceEditor {
       this.draw(stroke.texture);
       return;
     }
-    const changed = paintCell(stroke.texture, stroke.state, tool, { x, y }, this.host.size(), this.host.color(), { ...this.host.brush(), faceColor: faceColorOf(this.piece, this.faceIndex) });
+    const changed = paintCell(stroke.texture, stroke.state, tool, { x, y }, this.host.size(this.pointer), this.host.color(), { ...this.host.brush(), faceColor: faceColorOf(this.piece, this.faceIndex) });
     if (changed === 0) return;
     stroke.changed = true;
     this.draw(stroke.texture);

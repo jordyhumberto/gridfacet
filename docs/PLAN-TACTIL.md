@@ -647,9 +647,9 @@ Marca cada tarea al terminarla (`hecho`, `no aprobada`, `pendiente: motivo`) y a
 | 4.2 Editor de cara en pantallas chicas | hecho | | En 375 px el lienzo de 520 px se salía: reglas añadidas para `data-layout="phone"` (lienzo `max-width: 100%` con `height: auto !important`, porque el alto va en línea; caja con `border-box`). Queda cuadrado de 342 px sin desplazamiento; `cellAt` usa `getBoundingClientRect`, así que sigue acertando la celda |
 | 4.3 Lista de comprobación (una nota por fila) | parcial | | Probado con eventos táctiles simulados en 375 px: Colocar (un toque = una pieza) y Elegir (arrastrar mueve). **Pendiente: el resto de filas** (Borrar, Cortar, Rellenar, Figura, Punto guía, Crecer/Hundir, Forma, Chaflán, Cara, Pintar, Malla, paneles, Animación, Archivo, Ayuda) hay que recorrerlas con un dispositivo real |
 | 4.4 Arreglos pequeños | hecho | | Solo los de 4.1 y 4.2; no se multiplicaron tolerancias fuera de `meshTool` porque ninguna fila probada falló |
-| 5.1 Solo el lápiz dibuja | | | |
-| 5.2 Presión en Pintar píxeles | | | |
-| 5.3 Botón lateral del lápiz (verificar) | | | |
+| 5.1 Solo el lápiz dibuja | hecho | | Casilla en Vista (`gridfacet.penOnly`); `toolBlocked(e)` en `touches.ts` sustituye a `multiTouch()` en main, meshTool y pixelPanel. Probado: con la casilla, un dedo no coloca nada, el lápiz y el ratón sí; sin la casilla el dedo vuelve a colocar |
+| 5.2 Presión en Pintar píxeles | hecho | | `core/pressure.ts` + 6 pruebas; casilla «Presión» (`gridfacet.pixelPressure`). El tamaño se calcula por punto (en la vista 3D con el último puntero; en el editor de cara con `host.size(evento)`), así que no hizo falta rehacer el trazo. Probado con pincel de 8 px: lápiz con presión 0,1 pinta 9 casillas, con presión 1 pinta 64; el ratón siempre 64 |
+| 5.3 Botón lateral del lápiz (verificar) | hecho | | Con un giro de Malla en curso, un evento `button: 2` de tipo lápiz lo cancela y deja la malla como estaba |
 | 6.1 Servicio de archivos | | | |
 | 6.2 Guardar en el PC / Abrir del PC | | | |
 | 7.1 Autoguardado al salir | | | |

@@ -20,7 +20,7 @@ import { createFiles } from './ui/files';
 import { createLanPanel } from './ui/lanPanel';
 import { createTouchBar } from './ui/touchBar';
 import { modAlt, modCtrl, modShift } from './core/modifiers';
-import { multiTouch, touchCount, watchTouches } from './ui/touches';
+import { setPenOnly, toolBlocked, touchCount, watchTouches } from './ui/touches';
 import { createStatusFloat } from './ui/statusFloat';
 import { clickSlop, isTouchUi, layoutFor, parseTouchPref, pointerKind } from './core/device';
 import { createKeyboard, type KeyActions } from './ui/keyboard';
@@ -1764,7 +1764,7 @@ function finishGrow(commit: boolean): void {
  * cambio solo entra en el modelo al soltar, como un único paso del historial.
  */
 function startDrag(event: PointerEvent): void {
-  if (multiTouch()) return;
+  if (toolBlocked(event)) return;
   startGrow(event);
   if (mode !== 'select' || event.button !== 0) return;
   if (withCtrl(event) && pieceIdOf(castRay(event, false)) === undefined) {
@@ -1951,12 +1951,12 @@ function cancelGesture(): void {
   window.addEventListener('pointercancel', release);
 }
 renderer.domElement.addEventListener('pointerdown', (e) => {
-  if (multiTouch()) return;
+  if (toolBlocked(e)) return;
   if (e.button === 0) down = { x: e.clientX, y: e.clientY };
 });
 renderer.domElement.addEventListener('pointermove', updateHover);
 renderer.domElement.addEventListener('pointerup', (e) => {
-  if (multiTouch()) {
+  if (toolBlocked(e)) {
     down = null;
     return;
   }
@@ -2536,6 +2536,23 @@ touchModeEl.addEventListener('change', () => {
   }
   applyDevice();
   touchModeEl.blur();
+});
+const PEN_KEY = 'gridfacet.penOnly';
+const penOnlyEl = document.getElementById('penOnly') as HTMLInputElement;
+try {
+  penOnlyEl.checked = localStorage.getItem(PEN_KEY) === '1';
+} catch {
+  penOnlyEl.checked = false;
+}
+setPenOnly(penOnlyEl.checked);
+penOnlyEl.addEventListener('change', () => {
+  try {
+    localStorage.setItem(PEN_KEY, penOnlyEl.checked ? '1' : '0');
+  } catch {
+    // Sin almacenamiento la elección vale solo hasta recargar.
+  }
+  setPenOnly(penOnlyEl.checked);
+  penOnlyEl.blur();
 });
 applyDevice();
 // En un celular el menú empieza cerrado para que se vea el modelo; en tablet y escritorio, abierto como siempre.

@@ -444,6 +444,7 @@
             <div class="meshGroup">
               <span class="groupTitle">Pincel</span>
               <select id="pixelSize" title="Lado del pincel, en píxeles"><option value="1">1 px</option><option value="2">2 px</option><option value="3">3 px</option><option value="4">4 px</option><option value="8">8 px</option><option value="12">12 px</option><option value="16">16 px</option></select>
+              <label title="Con un lápiz, apretar más pinta más grueso (hasta el tamaño elegido)"><input type="checkbox" id="pixelPressure" /> Presión</label>
               <button type="button" class="iconBtn" data-brushshape="square" data-icon="square" title="Pincel cuadrado" aria-label="Pincel cuadrado"></button>
               <button type="button" class="iconBtn" data-brushshape="round" data-icon="round" title="Pincel redondo" aria-label="Pincel redondo"></button>
               <label class="iconToggle" title="Simetría dentro de la cara: lo que pintas se repite reflejado de izquierda a derecha"><input type="checkbox" id="pixelMirrorX" aria-label="Simetría horizontal" /><span data-icon="mirrorX"></span></label>
@@ -733,6 +734,7 @@
             <label title="En Malla, con dos vértices elegidos muestra la distancia entre ellos y la diferencia en X, Y y Z, en celdas"><input type="checkbox" id="rulerToggle" checked /> Regla</label>
           </div>
           <div class="row" title="Botones más grandes y barra táctil. Automático lo decide según tu dispositivo"><label>Pantalla táctil <select id="touchMode"><option value="auto">Automático</option><option value="on">Sí</option><option value="off">No</option></select></label></div>
+          <div class="row"><label title="Con un lápiz: los dedos y la palma solo mueven la cámara, y solo el lápiz usa la herramienta"><input type="checkbox" id="penOnly" /> Solo el lápiz dibuja</label></div>
           <div class="row" id="sizeRow" title="Tamaño de la sala: celdas por lado">
             <small>Tamaño:</small>
             <button data-size="-" title="Más pequeña">−</button>
