@@ -1,8 +1,9 @@
 import { defineConfig } from 'vite';
+import { proyectosLocales } from './servidor/proyectos';
 import { redLocal } from './servidor/red';
 
 export default defineConfig({
-  plugins: [redLocal()],
+  plugins: [redLocal(), proyectosLocales()],
   build: {
     // Three.js solo pesa unos 556 kB sin comprimir: ese archivo ya no se puede partir más y el aviso de 500 kB no aporta nada.
     chunkSizeWarningLimit: 600,

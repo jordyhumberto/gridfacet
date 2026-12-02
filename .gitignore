@@ -3,3 +3,4 @@ dist/
 capturas/
 .claude/settings.local.json
 *.log
+proyectos/

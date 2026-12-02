@@ -5,6 +5,7 @@ import type { ExportMode } from '../core/export';
 import { buildObj } from '../core/obj';
 import type { Piece } from '../core/piece';
 import { describeDiscarded, parseProjectFull } from '../core/project';
+import { validName, withExtension } from '../core/projectName';
 import { MAX_GENERATIONS, addGeneration, describeGeneration, parseGenerations, serializeGenerations, type RecoveryEntry } from '../core/recovery';
 import { nearVertexCount } from '../core/vertices';
 import { spriteFileName, type SpriteCamera } from '../core/sprites';
@@ -456,6 +457,109 @@ export function createFiles(host: FilesHost): Files {
     recoverListEl.hidden = false;
   }
   document.getElementById('recover')!.addEventListener('click', toggleRecoverList);
+
+  // Carpeta de proyectos del PC que hace de servidor: solo se ofrece si el servidor responde (en la versión estática no hay).
+  const pcSaveEl = document.getElementById('pcSave') as HTMLButtonElement;
+  const pcOpenEl = document.getElementById('pcOpen') as HTMLButtonElement;
+  const pcListEl = document.getElementById('pcList')!;
+  interface PcProject {
+    name: string;
+    size: number;
+    modified: number;
+  }
+  /** Proyecto que se abrió desde el PC o se guardó ahí: guardar de nuevo con ese nombre no pregunta si lo reemplaza. */
+  let pcName: string | null = null;
+
+  async function pcProjects(): Promise<PcProject[] | null> {
+    try {
+      const response = await fetch('/api/proyectos');
+      if (!response.ok || !(response.headers.get('Content-Type') ?? '').includes('json')) return null;
+      return (await response.json()) as PcProject[];
+    } catch {
+      return null;
+    }
+  }
+
+  async function savePc(): Promise<void> {
+    let name = fileName;
+    if (name === 'Sin título') {
+      const typed = window.prompt('Nombre del proyecto');
+      if (!typed) return;
+      name = typed;
+    }
+    name = withExtension(name);
+    if (!validName(name)) {
+      statusEl.textContent = 'Ese nombre no sirve: usa letras, números, espacios, guiones y puntos';
+      return;
+    }
+    let data: string;
+    try {
+      data = host.serialize(true);
+    } catch (error) {
+      fileProblem(`No se pudo preparar el proyecto para guardarlo: ${errorText(error)}`);
+      return;
+    }
+    const existing = await pcProjects();
+    if (existing?.some((p) => p.name === name) && name !== pcName && !window.confirm(`Ya existe «${name}» en el PC. ¿Lo reemplazo? (queda una copia .bak)`)) return;
+    try {
+      const response = await fetch(`/api/proyectos/${encodeURIComponent(name)}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: data });
+      if (!response.ok) throw new Error(`el servidor respondió ${response.status}`);
+    } catch (error) {
+      fileProblem(`No se pudo guardar en el PC: ${errorText(error)}`);
+      return;
+    }
+    pcName = name;
+    fileHandle = null;
+    fileName = name;
+    dirty = false;
+    syncFileName();
+    statusEl.textContent = `Guardado en el PC: ${name}`;
+  }
+
+  async function openPc(name: string): Promise<void> {
+    if (!confirmDiscard('¿Abrir otro archivo de todas formas?')) return;
+    try {
+      const response = await fetch(`/api/proyectos/${encodeURIComponent(name)}`);
+      if (!response.ok) throw new Error(`el servidor respondió ${response.status}`);
+      await openProject(new File([await response.text()], name));
+      pcName = name;
+    } catch (error) {
+      fileProblem(`No se pudo abrir del PC: ${errorText(error)}`);
+    }
+  }
+
+  async function togglePcList(): Promise<void> {
+    if (!pcListEl.hidden) {
+      pcListEl.hidden = true;
+      return;
+    }
+    const list = await pcProjects();
+    if (!list) {
+      statusEl.textContent = 'No se pudo leer la carpeta de proyectos del PC';
+      return;
+    }
+    pcListEl.replaceChildren();
+    if (list.length === 0) {
+      statusEl.textContent = 'La carpeta de proyectos del PC está vacía';
+      return;
+    }
+    for (const project of list) {
+      const button = document.createElement('button');
+      button.textContent = `${project.name} · ${new Date(project.modified).toLocaleString()}`;
+      button.addEventListener('click', () => {
+        pcListEl.hidden = true;
+        void openPc(project.name);
+      });
+      pcListEl.append(button);
+    }
+    pcListEl.hidden = false;
+  }
+
+  pcSaveEl.addEventListener('click', () => void savePc());
+  pcOpenEl.addEventListener('click', () => void togglePcList());
+  void pcProjects().then((list) => {
+    if (list) pcSaveEl.hidden = pcOpenEl.hidden = false;
+  });
 
   // Cerrar o recargar con cambios sin guardar: el navegador pregunta antes.
   window.addEventListener('beforeunload', (event) => {

@@ -650,8 +650,8 @@ Marca cada tarea al terminarla (`hecho`, `no aprobada`, `pendiente: motivo`) y a
 | 5.1 Solo el lápiz dibuja | hecho | | Casilla en Vista (`gridfacet.penOnly`); `toolBlocked(e)` en `touches.ts` sustituye a `multiTouch()` en main, meshTool y pixelPanel. Probado: con la casilla, un dedo no coloca nada, el lápiz y el ratón sí; sin la casilla el dedo vuelve a colocar |
 | 5.2 Presión en Pintar píxeles | hecho | | `core/pressure.ts` + 6 pruebas; casilla «Presión» (`gridfacet.pixelPressure`). El tamaño se calcula por punto (en la vista 3D con el último puntero; en el editor de cara con `host.size(evento)`), así que no hizo falta rehacer el trazo. Probado con pincel de 8 px: lápiz con presión 0,1 pinta 9 casillas, con presión 1 pinta 64; el ratón siempre 64 |
 | 5.3 Botón lateral del lápiz (verificar) | hecho | | Con un giro de Malla en curso, un evento `button: 2` de tipo lápiz lo cancela y deja la malla como estaba |
-| 6.1 Servicio de archivos | | | |
-| 6.2 Guardar en el PC / Abrir del PC | | | |
+| 6.1 Servicio de archivos | hecho | | `servidor/proyectos.ts` (+ 4 pruebas) con GET/PUT `/api/proyectos`; `validName` vive en `src/core/projectName.ts` y la comparten página y servidor. Probado en vivo: lista 200, nombre malo 400, inexistente 404, JSON inválido 400, otro método 405. Carpeta `proyectos/` (ignorada por git) o `GRIDFACET_PROYECTOS`; se usó la de por defecto sin consultar aparte al dueño |
+| 6.2 Guardar en el PC / Abrir del PC | hecho | | Botones en Archivo, ocultos si el servidor no responde. Probado: guardar crea el archivo, guardar de nuevo deja el `.bak` sin preguntar, «Abrir del PC…» lo lista y lo recarga igual. «Abrir» reutiliza `openProject`. README actualizado con el aviso de que no hay contraseña. No probado desde otro dispositivo real |
 | 7.1 Autoguardado al salir | | | |
 | 7.2 Control de calidad | | | |
 | 7.3 Ayuda y README | | | |
