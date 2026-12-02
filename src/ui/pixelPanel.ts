@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { modAlt, modCtrl } from '../core/modifiers';
 import { facesAt } from '../core/paint';
 import type { BrushOptions, PixelEdit, Rect } from '../core/pixels';
 import { copyRegion, editRegion, paintCell, pasteRegion, pixelClipboard, rectBetween, texelAt, textureOfFace, visibleColor, withFaceTexture } from '../core/pixels';
@@ -259,7 +260,7 @@ export function createPixelPanel(host: PixelHost): PixelPanel {
     if (!found) return;
     const faceIndex = found.piece.faces.indexOf(found.face);
     const texture = textureOfFace(found.piece, faceIndex);
-    if (event.altKey) {
+    if (modAlt(event)) {
       const cell = texelAt(found.face, texture, [found.point.x, found.point.y, found.point.z]);
       if (cell) host.setColor(visibleColor(texture, cell.x, cell.y, faceColorOf(found.piece, faceIndex)));
       return;
@@ -297,7 +298,7 @@ export function createPixelPanel(host: PixelHost): PixelPanel {
       if (sel) targets.splice(1);
       for (const t of targets) {
         t.selection = sel;
-        t.copy = event.ctrlKey || event.metaKey;
+        t.copy = modCtrl(event);
       }
     }
     pixelStroke = { piece: found.piece, faceIndex, targets, changed: false };

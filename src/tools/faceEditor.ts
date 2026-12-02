@@ -1,3 +1,4 @@
+import { modAlt, modCtrl } from '../core/modifiers';
 import { CLEAR, uvOf, type FaceTexture } from '../core/texture';
 import { faceColorOf, type Piece } from '../core/piece';
 import { type BrushOptions, type PixelEdit, copyRegion, editRegion, paintCell, pasteRegion, pixelClipboard, rectBetween, textureOfFace, visibleColor, type Rect, type StrokeState } from '../core/pixels';
@@ -174,7 +175,7 @@ export class FaceEditor {
       return;
     }
     const cell = this.cellAt(e);
-    if (e.altKey) {
+    if (modAlt(e)) {
       this.host.pickColor(visibleColor(this.texture, cell.x, cell.y, faceColorOf(this.piece, this.faceIndex)));
       return;
     }
@@ -183,7 +184,7 @@ export class FaceEditor {
     } catch {
       // Sin captura el trazo sigue mientras el puntero esté sobre el lienzo.
     }
-    this.stroke = { texture: { w: this.texture.w, h: this.texture.h, pixels: [...this.texture.pixels] }, changed: false, state: { start: null, last: null, base: null, selection: this.selection, copy: e.ctrlKey || e.metaKey } };
+    this.stroke = { texture: { w: this.texture.w, h: this.texture.h, pixels: [...this.texture.pixels] }, changed: false, state: { start: null, last: null, base: null, selection: this.selection, copy: modCtrl(e) } };
     this.paint(cell);
   }
 

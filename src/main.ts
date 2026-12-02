@@ -18,6 +18,8 @@ import { insertModel } from './core/addModel';
 import { serializeProject } from './core/project';
 import { createFiles } from './ui/files';
 import { createLanPanel } from './ui/lanPanel';
+import { createTouchBar } from './ui/touchBar';
+import { modAlt, modCtrl, modShift } from './core/modifiers';
 import { createStatusFloat } from './ui/statusFloat';
 import { isTouchUi, layoutFor, parseTouchPref } from './core/device';
 import { createKeyboard, type KeyActions } from './ui/keyboard';
@@ -165,6 +167,8 @@ const fillTool = new FillTool(scene3d, model, () => color, (message) => (statusE
 const cutTool = new CutTool(scene3d, model, selection, (message) => (statusEl.textContent = message), () => symmetry);
 
 createLanPanel(statusEl);
+const touchBar = createTouchBar();
+const pixelModeBox = document.getElementById('pixelMode') as HTMLInputElement;
 const files = createFiles({
   model,
   statusEl,
@@ -510,7 +514,7 @@ function screenVertex(event: PointerEvent): Vec3 | null {
 /** Punto que se marcaría ahora: sobre el plano de trabajo si hay uno, si no sobre lo que apunta el cursor. */
 function markTarget(event: PointerEvent, hit: THREE.Intersection | undefined): Vec3 | null {
   const center = (point: THREE.Vector3): Vec3 => [point.x, point.y, point.z];
-  const options = (point: THREE.Vector3): SnapOptions => ({ edge: event.altKey, divisions: snapDivisions, isVisible: visibleVerticesOnly ? pointVisible : undefined, onGuides: (guides) => showGuides(guides, center(point)) });
+  const options = (point: THREE.Vector3): SnapOptions => ({ edge: modAlt(event), divisions: snapDivisions, isVisible: visibleVerticesOnly ? pointVisible : undefined, onGuides: (guides) => showGuides(guides, center(point)) });
   if (!workPlane) {
     // Un vértice a pocos píxeles del cursor gana a todo lo demás: así se pueden marcar las esquinas de otra figura.
     const grabbed = screenVertex(event);
@@ -552,7 +556,7 @@ function addToolPoint(tool: CutTool | FillTool | OutlineTool, point: Vec3, minTo
 
 /** Ctrl (o Cmd en Mac) pulsado: el modificador de los clics (sumar a la selección, borrar al colocar, toda la pieza, etc.). */
 function withCtrl(event: { ctrlKey: boolean; metaKey: boolean }): boolean {
-  return event.ctrlKey || event.metaKey;
+  return modCtrl(event);
 }
 
 function updateHover(event: PointerEvent): void {
@@ -563,7 +567,7 @@ function updateHover(event: PointerEvent): void {
     pointer.set(((event.clientX - rect.left) / rect.width) * 2 - 1, -((event.clientY - rect.top) / rect.height) * 2 + 1);
     raycaster.setFromCamera(pointer, camera);
     const view = camera.matrixWorld.elements.map((v) => v.toFixed(3)).join(',');
-    vertexTool.hoverAt({ x: event.clientX, y: event.clientY }, raycaster.ray, screenOf, event.altKey, visibleVerticesOnly ? pointVisible : null, view);
+    vertexTool.hoverAt({ x: event.clientX, y: event.clientY }, raycaster.ray, screenOf, modAlt(event), visibleVerticesOnly ? pointVisible : null, view);
     updateCursor(false);
     return;
   }
@@ -1571,7 +1575,7 @@ function paintAt(event: PointerEvent): void {
   const hit = castRay(event, false);
   const found = hit ? findFace(hit) : undefined;
   if (!found) return;
-  if (event.altKey) {
+  if (modAlt(event)) {
     setColor(faceColorOf(found.piece, found.piece.faces.indexOf(found.face)));
     return;
   }
@@ -1768,7 +1772,7 @@ function startDrag(event: PointerEvent): void {
   }
 
   const plane = new THREE.Plane();
-  let vertical = event.altKey || pieceAxis === 1;
+  let vertical = modAlt(event) || pieceAxis === 1;
   if (vertical) {
     const facing = camera.getWorldDirection(new THREE.Vector3());
     facing.y = 0;
@@ -1976,7 +1980,7 @@ renderer.domElement.addEventListener('pointerup', (e) => {
   }
   if (mode === 'mesh') {
     // Shift+clic que no da en ningún vértice ni cara (un fallo al ir sumando vértices) no suelta lo que ya estaba elegido.
-    if (e.shiftKey && meshTool.count > 0) {
+    if (modShift(e) && meshTool.count > 0) {
       statusEl.textContent = 'Shift+clic en vacío: la elección se queda como estaba (clic sin Shift en vacío la suelta)';
       return;
     }
@@ -2304,6 +2308,7 @@ function syncButtons(): void {
   outlineButton.classList.toggle('active', mode === 'outline');
   vertexButton.classList.toggle('active', mode === 'vertex');
   meshButton.classList.toggle('active', mode === 'mesh');
+  touchBar.sync(mode, mode === 'paint' && pixelModeBox.checked);
 }
 syncButtons();
 
@@ -2477,6 +2482,7 @@ function applyDevice(): void {
   const touch = isTouchUi(parseTouchPref(saved), matchMedia('(pointer: coarse)').matches, navigator.maxTouchPoints);
   document.body.classList.toggle('touch', touch);
   document.body.dataset.layout = layoutFor(window.innerWidth, window.innerHeight);
+  touchBar.sync(mode, mode === 'paint' && pixelModeBox.checked);
 }
 try {
   touchModeEl.value = parseTouchPref(localStorage.getItem(TOUCH_KEY));
