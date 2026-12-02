@@ -185,6 +185,8 @@
             <button id="save" data-shortcut="save" title="{key}">Guardar</button>
             <button id="recover" title="Trae a la hoja el trabajo de las últimas sesiones (se guardan 3 copias automáticas)">Recuperar…</button>
             <button id="saveAs" data-shortcut="saveAs" title="{key}">Guardar como…</button>
+            <button id="addModel" title="Agrega a tu proyecto las piezas de otro archivo guardado, como un grupo elegido y listo para mover (Ctrl+Z lo quita). No cambia el resto del proyecto">+ Agregar modelo…</button>
+            <input type="file" id="addFile" accept=".json,application/json" hidden />
             <input type="file" id="openFile" accept=".json,application/json" hidden />
           </div>
           <div class="row" id="recoverList" hidden></div>
@@ -790,6 +792,7 @@
           <dt>Giro y volteo</dt><dd><kbd>R</kbd> gira la selección 90° sobre el eje vertical (<kbd>Alt</kbd>+<kbd>R</kbd> al revés); <kbd>Alt</kbd>+flechas la tumba 90° hacia la flecha (dos veces: de cabeza). En “Selección” → Girar, cualquier ángulo sobre X, Y o Z.</dd>
           <dt>Comandos</dt><dd><kbd>Ctrl</kbd>+<kbd>K</kbd> abre un buscador de acciones: escribe “reflejar”, “rotar” o “guardar”, elige con las flechas y <kbd>Intro</kbd>. Incluye “Reflejar y copiar” en X o Z, que añade el reflejo de la selección respecto al plano de simetría (el origen por defecto).</dd>
           <dt>Alinear, repartir, suelo y medida</dt><dd>En la sección “Selección” y en Comandos (<kbd>Ctrl</kbd>+<kbd>K</kbd>): “Alinear en X/Y/Z” deja las partes a ras por un borde o por el centro; “Distribuir” reparte tres o más con huecos iguales (las de los extremos no se mueven); “Mover al suelo” apoya la selección en y = 0; “Redimensionar…” fija la dimensión mayor conservando proporciones. Un grupo cuenta como una sola parte.</dd>
+          <dt>Agregar modelo</dt><dd>En Archivo, “+ Agregar modelo…” suma a tu proyecto las piezas de otro archivo guardado (.json), sin reemplazar nada. Entran como un grupo con el nombre del archivo, en el centro de lo que ves y con la base en el suelo, y quedan elegidas para moverlas. Van a la capa activa; la animación, las referencias y el tamaño de sala del archivo no se traen. Ctrl+Z lo quita de una vez. Para separar sus piezas, desagrupa con Ctrl+Alt+G.</dd>
           <dt>Copia automática</dt><dd>La escena se copia sola en el navegador. Al abrir la página siempre empiezas con una hoja en blanco; si no guardaste el trabajo anterior, búscalo con el comando «Recuperar el trabajo anterior». Guarda en un archivo para conservarlo de verdad.</dd>
           <dt>Exportar con texturas</dt><dd>Los píxeles pintados salen en los sprites PNG, en el GLB (mallas aparte pegadas a su cara, con textura de vecino más cercano y recorte por transparencia) y en “Exportar OBJ”, que baja tres archivos: .obj, .mtl y un PNG con todas las texturas. Guárdalos juntos y, en Blender, pon la interpolación de la textura en “Closest”.</dd>
           <dt>Exportar sprites</dt><dd>En Archivo: elige cámara (isométrica, lateral o cenital), 1, 4, 8 o 16 vistas alrededor del modelo, tamaño de 16 a 256 px, sombreado plano o con luz, y contorno. Se dibuja sin suavizado y con fondo transparente. Con “Hoja” sale un solo PNG con las vistas por filas; sin ella, un PNG por vista. Todas las vistas comparten escala.</dd>
