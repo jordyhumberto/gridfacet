@@ -27,6 +27,8 @@ export interface FilesHost {
   visiblePieces(): Piece[];
   /** Cambia toda la escena por la del proyecto (capas, animación, referencias, tamaño de sala). Vacía el historial. */
   loadProject(project: ReturnType<typeof parseProjectFull>): void;
+  /** Suma las piezas de un proyecto al de ahora, como un grupo elegido y en un solo paso de deshacer. Devuelve cuántas piezas sumó. */
+  addProject(project: ReturnType<typeof parseProjectFull>, name: string): number;
 }
 
 export interface Files {
@@ -38,6 +40,8 @@ export interface Files {
   syncFileName(): void;
   saveProject(asNew?: boolean): Promise<void>;
   requestOpen(): Promise<void>;
+  /** Agrega a la escena las piezas de otro archivo guardado, sin cambiar el resto del proyecto. */
+  requestAdd(): Promise<void>;
   newProject(): void;
   /** Muestra u oculta la lista de copias recuperables. */
   toggleRecoverList(): void;
@@ -82,6 +86,7 @@ export function createFiles(host: FilesHost): Files {
   syncFileName();
 
   const openFileEl = document.getElementById('openFile') as HTMLInputElement;
+  const addFileEl = document.getElementById('addFile') as HTMLInputElement;
 
   /** Archivo del sistema vinculado al proyecto: Guardar escribe ahí sin volver a preguntar. */
   let fileHandle: FileHandle | null = null;
@@ -177,6 +182,40 @@ export function createFiles(host: FilesHost): Files {
     }
   }
 
+  /** Agregar suma las piezas del archivo a las de ahora: no reemplaza nada ni toca el nombre del proyecto, y Ctrl+Z lo quita. */
+  async function addProjectFile(file: File): Promise<void> {
+    try {
+      const project = parseProjectFull(await file.text());
+      const added = host.addProject(project, file.name);
+      if (added === 0) {
+        statusEl.textContent = `${file.name} no tiene piezas que agregar`;
+        return;
+      }
+      statusEl.textContent = `Agregado ${file.name} (${added} piezas): ya está elegido, muévelo con el ratón o las flechas · Ctrl+Z lo quita`;
+      const lost = describeDiscarded(project.discarded);
+      if (lost) statusEl.textContent += ` · ${lost}`;
+    } catch (error) {
+      fileProblem(error instanceof Error ? `No se pudo agregar: ${error.message}` : 'No se pudo agregar el archivo');
+    }
+  }
+
+  async function requestAdd(): Promise<void> {
+    if (!canPickOpen()) {
+      addFileEl.click();
+      return;
+    }
+    try {
+      const handle = await pickOpen('Proyecto de Gridfacet', 'application/json', '.json');
+      if (handle) await addProjectFile(await handle.getFile());
+    } catch (error) {
+      if (error instanceof PickerUnresponsive) {
+        fileProblem(`No se agregó nada. ${PICKER_HELP}`);
+        return;
+      }
+      fileProblem(`No se pudo agregar: ${errorText(error)}`);
+    }
+  }
+
   /** Con cambios sin guardar pide confirmación antes de tirarlos; devuelve si se puede seguir. */
   function confirmDiscard(question: string): boolean {
     return !dirty || window.confirm(`Hay cambios sin guardar. ${question}`);
@@ -221,6 +260,12 @@ export function createFiles(host: FilesHost): Files {
   document.getElementById('save')!.addEventListener('click', () => void saveProject(false));
   document.getElementById('saveAs')!.addEventListener('click', () => void saveProject(true));
   document.getElementById('open')!.addEventListener('click', () => void requestOpen());
+  document.getElementById('addModel')!.addEventListener('click', () => void requestAdd());
+  addFileEl.addEventListener('change', () => {
+    const file = addFileEl.files?.[0];
+    addFileEl.value = '';
+    if (file) void addProjectFile(file);
+  });
   openFileEl.addEventListener('change', () => {
     const file = openFileEl.files?.[0];
     openFileEl.value = '';
@@ -433,6 +478,7 @@ export function createFiles(host: FilesHost): Files {
     syncFileName,
     saveProject,
     requestOpen,
+    requestAdd,
     newProject,
     toggleRecoverList,
     stashPreviousSession,

@@ -33,6 +33,7 @@ Dentro de la app, el botón **Ayuda y atajos (?)** explica cada herramienta.
 - **Animación por claves, por grupo**: panel *Animación* con fotogramas y FPS; eliges un grupo, pones **claves** de posición, giro y escala (en los campos o **posando con el ratón**: Mover, Girar, Escalar) y reproduces en bucle. Ctrl+Z y Ctrl+Y deshacen y rehacen también las claves, en orden con el resto de cambios. La animación se guarda en el proyecto y sale en el GLB como un clip llamado `Animacion` (un nodo por grupo animado), validado con `gltf-validator`.
 - **Deshacer sin perder la selección**: al deshacer o rehacer, los vértices elegidos vuelven a como estaban. Abrir un archivo se deshace de una vez, piezas y animación.
 - **Contador de triángulos** con presupuesto, útil para mantenerse en el rango de un personaje PS1 (300–800).
+- **Agregar modelo**: en Archivo, *+ Agregar modelo…* suma a tu proyecto las piezas de otro archivo guardado, sin reemplazar nada. Entran como un grupo elegido, en el centro de lo que ves y con la base en el suelo, listas para mover (Ctrl+Z lo quita de una vez).
 - **Exportar GLB** (uniendo por color o una malla por pieza) y guardar/abrir proyectos `.gridfacet.json`. Los proyectos antiguos (`.novoxel.json`) se siguen abriendo.
 
 ## Ejemplos

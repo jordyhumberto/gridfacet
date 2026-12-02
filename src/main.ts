@@ -14,6 +14,7 @@ import { STEP_XZ, STEP_Y, mirrorChange, mirrorCopyChange, moveChange, rotateChan
 import { alignChange, distributeChange, groundChange, partsOf, resizeLongestChange } from './core/arrange';
 import type { Command } from './core/commands';
 import { parseHexColors, parsePalettes, toHexText, upsertPalette, type Palette } from './core/palettes';
+import { insertModel } from './core/addModel';
 import { serializeProject } from './core/project';
 import { createFiles } from './ui/files';
 import { createKeyboard, type KeyActions } from './ui/keyboard';
@@ -168,6 +169,15 @@ const files = createFiles({
   layerName: (id) => layers.get(id)?.name ?? `Capa_${id}`,
   animation: () => animationPanel.animation,
   visiblePieces: () => model.all().filter((piece) => !hidden.has(piece.id)),
+  addProject: (project, name) => {
+    // El modelo se pone en el centro de lo que se ve, con la base en el suelo, y queda elegido para moverlo.
+    const result = insertModel(project, name, [controls.target.x, controls.target.z], newGroupId());
+    if (!result) return 0;
+    setMode('select');
+    model.apply({ added: result.added, removed: [], marksAdded: result.marks });
+    selection.set(result.added.map((piece) => piece.id));
+    return result.added.length;
+  },
   loadProject: (project) => {
     const { pieces: loaded, marks, gridSize: savedSize, layers: savedLayers, animation: savedAnimation, references: savedReferences } = project;
     if (savedSize !== undefined) setGridSize(savedSize);
@@ -2504,6 +2514,7 @@ const commands: Command[] = [
   { name: 'Guardar', shortcut: 'Ctrl+S', run: () => void files.saveProject(false) },
   { name: 'Guardar como…', shortcut: 'Ctrl+Alt+S', run: () => void files.saveProject(true) },
   { name: 'Abrir…', shortcut: 'Ctrl+O', run: () => void files.requestOpen() },
+  { name: 'Agregar modelo…', keywords: 'insertar importar archivo guardado', run: () => void files.requestAdd() },
   { name: 'Exportar GLB', keywords: 'modelo 3d gltf descargar', run: () => document.getElementById('export')!.click() },
   { name: 'Exportar OBJ', keywords: 'modelo 3d wavefront mtl atlas descargar', run: () => document.getElementById('exportObj')!.click() },
   { name: 'Exportar sprites', keywords: 'png vistas hoja spritesheet isometrico descargar', run: () => document.getElementById('exportSprites')!.click() },
