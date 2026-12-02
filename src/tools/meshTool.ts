@@ -1,4 +1,6 @@
 import * as THREE from 'three';
+import { dragThreshold, edgeRadius, pickRadius, pointerKind, type PointerKind } from '../core/device';
+import { multiTouch } from '../ui/touches';
 import { modAlt, modCtrl, modShift } from '../core/modifiers';
 import { PLANE_XY, PLANE_XZ, PLANE_YZ, axisAllowed, lockLabel, type AxisLock } from '../core/axisLock';
 import { faceNormal, type Piece, type Vec3 } from '../core/piece';
@@ -19,11 +21,7 @@ const MODAL_REACH = 0.5;
 const MODAL_STEPS = 48;
 /** Cuánto sube una cara al extruirla (después se afina arrastrando o con las flechas). */
 const EXTRUDE_DISTANCE = 0.5;
-/** Distancia en pantalla (px) a la que el cursor "agarra" una arista para ponerle un vértice. */
-const EDGE_RADIUS = 8;
 /** Con Ctrl se empuja con pasos más finos. */
-/** Distancia en pantalla (px) a la que el cursor "agarra" un vértice. */
-const PICK_RADIUS = 12;
 /** Tiempo máximo entre dos clics para que cuenten como doble clic. */
 const DOUBLE_CLICK_MS = 400;
 /** Con más vértices que estos no se dibujan todos (solo los de la selección). */
@@ -38,8 +36,6 @@ const PUSH_MIN_PIXELS = 12;
 const PUSH_FALLBACK_PIXELS = 120;
 
 export type TransformKind = 'rotate' | 'scale' | 'taper' | 'twist' | 'bend' | 'push';
-/** Lo que hay que mover el cursor antes de que un clic pase a ser un arrastre. */
-const DRAG_THRESHOLD = 3;
 /** Distancia por defecto de «Soldar cercanos»: 2 mm con la celda en 1 (los pares casi encima de otro suelen estar a menos de 1 mm). */
 export const WELD_DISTANCE = 0.002;
 
@@ -87,6 +83,8 @@ export interface MeshToolHost {
   consumed?: () => void;
   /** Se llama cuando cambia la selección de vértices (para refrescar el panel). */
   onSelectionChange: () => void;
+  /** Se llama cuando empieza o termina un giro, escala, afinado, torsión, curvado o empuje (la barra táctil cambia sus botones). */
+  modalChanged?: () => void;
 }
 
 /** Vértices elegidos por pieza, con las claves de posición. */
@@ -290,6 +288,9 @@ export class MeshTool {
   private lastEdgeClick: { time: number; a: string; b: string; id: number } | null = null;
 
   /** Giro o escala en curso: se maneja moviendo el ratón (sin pulsar) y se confirma con un clic o Intro. */
+  /** Con qué se está apuntando (ratón, lápiz o dedo): decide las distancias que «agarran». */
+  private kind: PointerKind = 'mouse';
+
   private modal: {
     kind: TransformKind;
     targets: Target[];
@@ -348,6 +349,11 @@ export class MeshTool {
   /** Hay un arrastre, un giro/escala o un recuadro en marcha: mientras dure, deshacer, rehacer, borrar y las acciones del panel se ignoran. */
   get busy(): boolean {
     return this.drag !== null || this.marquee !== null || this.modal !== null;
+  }
+
+  /** ¿Está girando, escalando, afinando, torciendo, curvando o empujando? */
+  get transforming(): boolean {
+    return this.modal !== null;
   }
 
   /** Cuántos vértices hay elegidos en la pieza que más tiene (las acciones que unen vértices necesitan que sean de una misma pieza). */
@@ -732,7 +738,7 @@ export class MeshTool {
       const s = this.screenOf(entry.position);
       if (s.behind) continue;
       const d = Math.hypot(s.x - x, s.y - y);
-      if (d < PICK_RADIUS) candidates.push({ entry, d });
+      if (d < pickRadius(this.kind)) candidates.push({ entry, d });
     }
     candidates.sort((a, b) => a.d - b.d);
     // Sin «ver los de atrás», un vértice tapado por una cara no se puede agarrar.
@@ -802,10 +808,18 @@ export class MeshTool {
   }
 
   private down(e: PointerEvent): void {
+    this.kind = pointerKind(e.pointerType);
+    if (multiTouch()) return;
     if (this.active && this.modal) {
       // Mientras se gira o escala, el clic izquierdo confirma y el derecho cancela.
       this.consume(e);
       e.preventDefault();
+      // Con el dedo no hay movimiento sin tocar: tocar no confirma (se confirma o cancela en la barra táctil); cada arrastre parte de donde se apoya el dedo.
+      if (this.kind === 'touch') {
+        this.modal.start = null;
+        this.modal.last = null;
+        return;
+      }
       if (e.button === 0) this.finishModal(true);
       else if (e.button === 2) this.finishModal(false);
       return;
@@ -968,6 +982,7 @@ export class MeshTool {
   }
 
   private move(e: PointerEvent): void {
+    this.kind = pointerKind(e.pointerType);
     if (!this.active) return;
     if (this.modal) {
       this.modal.last = { x: e.clientX, y: e.clientY, free: this.magnet === modCtrl(e) };
@@ -989,7 +1004,7 @@ export class MeshTool {
       return;
     }
     const drag = this.drag;
-    if (!drag.moved && Math.hypot(e.clientX - drag.startX, e.clientY - drag.startY) < DRAG_THRESHOLD) return;
+    if (!drag.moved && Math.hypot(e.clientX - drag.startX, e.clientY - drag.startY) < dragThreshold(this.kind)) return;
     drag.moved = true;
     const point = this.pointOnPlane(e, drag.plane);
     if (!point) return;
@@ -1148,13 +1163,14 @@ export class MeshTool {
   }
 
   private up(e: PointerEvent): void {
+    this.kind = pointerKind(e.pointerType);
     if (!this.active) return;
     if (this.pendingEdge) {
       const { x, y } = this.pendingEdge;
       this.pendingEdge = null;
       // Un clic sin arrastrar sobre un segmento elige sus dos vértices; un doble clic sigue el segmento en línea recta.
       // Si no hay segmento a mano, un clic sobre una cara elige los vértices de esa cara (y no la pieza entera, que para eso está Elegir).
-      if (Math.hypot(e.clientX - x, e.clientY - y) < DRAG_THRESHOLD && (this.clickEdge(x, y) || this.clickFace(x, y))) {
+      if (Math.hypot(e.clientX - x, e.clientY - y) < dragThreshold(this.kind) && (this.clickEdge(x, y) || this.clickFace(x, y))) {
         this.consume(e);
         // Como al añadir un vértice: la cámara recibió el pulsar pero no recibirá el soltar, y el clic no debe cambiar la pieza elegida.
         this.host.domElement.dispatchEvent(new PointerEvent('pointercancel', { pointerId: e.pointerId, bubbles: true }));
@@ -1164,7 +1180,7 @@ export class MeshTool {
     if (this.pendingAdd) {
       const { x, y, ctrl } = this.pendingAdd;
       this.pendingAdd = null;
-      if (Math.hypot(e.clientX - x, e.clientY - y) < DRAG_THRESHOLD && this.addVertexAt(x, y, ctrl)) {
+      if (Math.hypot(e.clientX - x, e.clientY - y) < dragThreshold(this.kind) && this.addVertexAt(x, y, ctrl)) {
         this.consume(e);
         // La cámara recibió el pulsar pero ya no recibirá el soltar: sin esto se queda agarrada y sigue al ratón sin tener el botón pulsado.
         this.host.domElement.dispatchEvent(new PointerEvent('pointercancel', { pointerId: e.pointerId, bubbles: true }));
@@ -1268,7 +1284,7 @@ export class MeshTool {
     const x1 = Math.max(m.x, e.clientX);
     const y0 = Math.min(m.y, e.clientY);
     const y1 = Math.max(m.y, e.clientY);
-    if (x1 - x0 < DRAG_THRESHOLD && y1 - y0 < DRAG_THRESHOLD) return;
+    if (x1 - x0 < dragThreshold(this.kind) && y1 - y0 < dragThreshold(this.kind)) return;
     if (!m.add) this.selection.clear();
     for (const { piece, position, key } of this.shown) {
       const s = this.screenOf(position);
@@ -1440,9 +1456,11 @@ export class MeshTool {
     this.pendingBefore = cloneSelection(this.selection);
     this.modal = { kind, targets, pivot, half, normal, axis: this.axisLock !== null && this.axisLock < 3 ? this.axisLock : null, start: null, last: null, value: kind === 'scale' ? 1 : 0, valid: kind === 'scale' ? 1 : 0, moved: false };
     this.host.setOrbit(false);
+    this.host.modalChanged?.();
     const name = { rotate: 'Girar', scale: 'Escalar', taper: 'Afinar', twist: 'Torcer', bend: 'Curvar', push: 'Empujar cara' }[kind];
     const hint = kind === 'push' ? 'mueve el ratón en la dirección de la flecha de la cara (adelante empuja, atrás jala)' : kind === 'taper' || kind === 'twist' || kind === 'bend' ? 'mueve el ratón a los lados · 1/2/3 cambia el eje X/Y/Z (por defecto Y)' : 'mueve el ratón · 1/2/3 fija el eje X/Y/Z';
-    this.host.status(`${name}: ${hint} · Ctrl invierte el imán · clic o Intro confirma · Esc cancela`);
+    const tail = typeof document !== 'undefined' && document.body.classList.contains('touch') ? '· arrastra el dedo · Confirmar o Cancelar en la barra' : '· Ctrl invierte el imán · clic o Intro confirma · Esc cancela';
+    this.host.status(`${name}: ${hint} ${tail}`);
     // Afinar, Torcer y Curvar trabajan a lo largo de un eje: si la selección es plana en el eje por defecto, se dice ya, con los ejes que sí sirven.
     if (kind === 'taper' || kind === 'twist' || kind === 'bend') {
       const axis = this.modal!.axis ?? 1;
@@ -1622,6 +1640,7 @@ export class MeshTool {
     if (!modal) return;
     this.modal = null;
     this.host.setOrbit(true);
+    this.host.modalChanged?.();
     if (!modal.moved) {
       this.host.status('');
       return;
@@ -2310,10 +2329,10 @@ export class MeshTool {
     }, keepPosition);
   }
 
-  /** El segmento más cercano al punto de la pantalla (a menos de `EDGE_RADIUS` píxeles y a la vista, salvo que se vean los de atrás). */
+  /** El segmento más cercano al punto de la pantalla (a menos de unos píxeles —según se apunte con ratón, lápiz o dedo— y a la vista, salvo que se vean los de atrás). */
   private edgeAt(x: number, y: number): { piece: Piece; a: Vec3; b: Vec3 } | null {
     let best: { piece: Piece; a: Vec3; b: Vec3 } | null = null;
-    let bestDistance = EDGE_RADIUS;
+    let bestDistance = edgeRadius(this.kind);
     const seen = new Set<number>();
     for (const { piece } of this.shown) {
       if (seen.has(piece.id)) continue;
@@ -2510,7 +2529,7 @@ export class MeshTool {
 
   private splitEdgeAt(e: Pick<PointerEvent, 'clientX' | 'clientY' | 'ctrlKey' | 'metaKey'>): boolean {
     let best: { piece: Piece; a: Vec3; b: Vec3; t: number } | null = null;
-    let bestDistance = EDGE_RADIUS;
+    let bestDistance = edgeRadius(this.kind);
     // Una arista tapada por una cara que está delante del cursor no cuenta: se apunta a lo que se ve.
     const front = this.faceAt(e.clientX, e.clientY)?.distance ?? Infinity;
     const eye = this.host.camera.position;

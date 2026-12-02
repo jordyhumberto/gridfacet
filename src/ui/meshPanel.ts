@@ -26,6 +26,8 @@ export interface MeshPanelHost {
   consumed(): void;
   /** Repinta la fila «Mover en / Plano» (compartida con Elegir). */
   syncAxisRow(): void;
+  /** Empezó o terminó un giro, escala, afinado, torsión, curvado o empuje de Malla. */
+  modalChanged?(): void;
 }
 
 export interface MeshPanel {
@@ -89,6 +91,7 @@ export function createMeshPanel(host: MeshPanelHost): MeshPanel {
     status: (message) => (statusEl.textContent = message),
     consumed: () => host.consumed(),
     onSelectionChange: () => syncMeshActions(),
+    modalChanged: () => host.modalChanged?.(),
   });
   host.model.onHistory = (kind) => meshTool.historyMoved(kind);
   /** Un botón o casilla de Malla apagado dice en su título qué hay que elegir (el título de siempre se guarda en `data-title`). */

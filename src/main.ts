@@ -20,8 +20,9 @@ import { createFiles } from './ui/files';
 import { createLanPanel } from './ui/lanPanel';
 import { createTouchBar } from './ui/touchBar';
 import { modAlt, modCtrl, modShift } from './core/modifiers';
+import { multiTouch, touchCount, watchTouches } from './ui/touches';
 import { createStatusFloat } from './ui/statusFloat';
-import { isTouchUi, layoutFor, parseTouchPref } from './core/device';
+import { clickSlop, isTouchUi, layoutFor, parseTouchPref, pointerKind } from './core/device';
 import { createKeyboard, type KeyActions } from './ui/keyboard';
 import { createPlacement } from './ui/placement';
 import { createPixelPanel } from './ui/pixelPanel';
@@ -95,6 +96,9 @@ controls.target.set(0, 0.5, 0);
 controls.enableDamping = true;
 // Arrastrar con la rueda (botón del medio) desplaza la cámara en pantalla, igual que las flechas; el botón derecho también. La rueda sigue haciendo zoom.
 controls.mouseButtons = { LEFT: THREE.MOUSE.ROTATE, MIDDLE: THREE.MOUSE.PAN, RIGHT: THREE.MOUSE.PAN };
+// Con el dedo: uno gira la vista y dos acercan, alejan y desplazan. Con el segundo dedo las herramientas dejan de actuar (ver `cancelGesture`).
+controls.touches = { ONE: THREE.TOUCH.ROTATE, TWO: THREE.TOUCH.DOLLY_PAN };
+watchTouches(() => cancelGesture());
 
 // La sala: suelo y dos paredes de fondo (x y z mínimos), como en MagicaVoxel. Cada una tiene su cuadrícula visible
 // y una superficie invisible sobre la que también se puede colocar. Su tamaño (en celdas, siempre par) se puede cambiar.
@@ -169,6 +173,10 @@ const cutTool = new CutTool(scene3d, model, selection, (message) => (statusEl.te
 createLanPanel(statusEl);
 const touchBar = createTouchBar();
 const pixelModeBox = document.getElementById('pixelMode') as HTMLInputElement;
+/** Rehace la barra táctil con la herramienta de ahora (y si Malla está girando o escalando). */
+function syncTouchBar(): void {
+  touchBar.sync(mode, mode === 'paint' && pixelModeBox.checked, meshTool.transforming);
+}
 const files = createFiles({
   model,
   statusEl,
@@ -1549,6 +1557,7 @@ const meshPanel = createMeshPanel({
     down = null;
   },
   syncAxisRow: () => syncAxisRow(),
+  modalChanged: () => syncTouchBar(),
 });
 const meshTool = meshPanel.tool;
 syncAxisRow();
@@ -1755,6 +1764,7 @@ function finishGrow(commit: boolean): void {
  * cambio solo entra en el modelo al soltar, como un único paso del historial.
  */
 function startDrag(event: PointerEvent): void {
+  if (multiTouch()) return;
   startGrow(event);
   if (mode !== 'select' || event.button !== 0) return;
   if (withCtrl(event) && pieceIdOf(castRay(event, false)) === undefined) {
@@ -1916,15 +1926,44 @@ renderer.domElement.addEventListener('pointercancel', () => {
   finishDrag(false);
   finishGrow(false);
 });
+/**
+ * Entró un segundo dedo: es la cámara (acercar y desplazar), no una herramienta. Lo que el primero había empezado (arrastrar piezas,
+ * un recuadro, un trazo de píxeles, un arrastre o giro de Malla) se deshace sin dejar nada en el historial, y la cámara se queda quieta
+ * hasta levantar todos los dedos para que el gesto no salte a otra cosa. Si no había nada empezado, la cámara sigue con los dos dedos.
+ */
+function cancelGesture(): void {
+  const stroke = pixelPanel.finish(false);
+  const hadGesture = stroke || !!drag || !!marquee || !!growDrag || meshTool.busy;
+  finishMarquee(false);
+  finishDrag(false);
+  finishGrow(false);
+  meshTool.cancel();
+  down = null;
+  if (!hadGesture) return;
+  controls.enabled = false;
+  const release = (): void => {
+    if (touchCount() > 0) return;
+    controls.enabled = true;
+    window.removeEventListener('pointerup', release);
+    window.removeEventListener('pointercancel', release);
+  };
+  window.addEventListener('pointerup', release);
+  window.addEventListener('pointercancel', release);
+}
 renderer.domElement.addEventListener('pointerdown', (e) => {
+  if (multiTouch()) return;
   if (e.button === 0) down = { x: e.clientX, y: e.clientY };
 });
 renderer.domElement.addEventListener('pointermove', updateHover);
 renderer.domElement.addEventListener('pointerup', (e) => {
+  if (multiTouch()) {
+    down = null;
+    return;
+  }
   if (e.button !== 0 || !down) return;
   const moved = Math.hypot(e.clientX - down.x, e.clientY - down.y);
   down = null;
-  if (moved > CLICK_MAX_MOVE) return;
+  if (moved > clickSlop(pointerKind(e.pointerType))) return;
   updateHover(e);
   if (mode === 'cut') {
     if (withCtrl(e)) {
@@ -2308,7 +2347,7 @@ function syncButtons(): void {
   outlineButton.classList.toggle('active', mode === 'outline');
   vertexButton.classList.toggle('active', mode === 'vertex');
   meshButton.classList.toggle('active', mode === 'mesh');
-  touchBar.sync(mode, mode === 'paint' && pixelModeBox.checked);
+  syncTouchBar();
 }
 syncButtons();
 
@@ -2482,7 +2521,7 @@ function applyDevice(): void {
   const touch = isTouchUi(parseTouchPref(saved), matchMedia('(pointer: coarse)').matches, navigator.maxTouchPoints);
   document.body.classList.toggle('touch', touch);
   document.body.dataset.layout = layoutFor(window.innerWidth, window.innerHeight);
-  touchBar.sync(mode, mode === 'paint' && pixelModeBox.checked);
+  syncTouchBar();
 }
 try {
   touchModeEl.value = parseTouchPref(localStorage.getItem(TOUCH_KEY));
