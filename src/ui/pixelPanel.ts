@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { modAlt, modCtrl } from '../core/modifiers';
+import { multiTouch } from './touches';
 import { facesAt } from '../core/paint';
 import type { BrushOptions, PixelEdit, Rect } from '../core/pixels';
 import { copyRegion, editRegion, paintCell, pasteRegion, pixelClipboard, rectBetween, texelAt, textureOfFace, visibleColor, withFaceTexture } from '../core/pixels';
@@ -254,6 +255,7 @@ export function createPixelPanel(host: PixelHost): PixelPanel {
   }
 
   function startPixelStroke(event: PointerEvent): void {
+    if (multiTouch()) return;
     if (!pixelPainting() || event.button !== 0) return;
     const hit = host.castRay(event, false);
     const found = hit && !host.backdrops.includes(hit.object) ? host.findFace(hit) : undefined;

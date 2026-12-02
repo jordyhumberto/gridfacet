@@ -4,7 +4,7 @@ import { modButtons } from '../core/touchBar';
 
 export interface TouchBar {
   /** Rehace los botones de modificador para esta herramienta (y apaga los que estaban pegados). Solo actúa si la herramienta o el modo táctil cambiaron. */
-  sync(mode: string, pixels: boolean): void;
+  sync(mode: string, pixels: boolean, transforming?: boolean): void;
 }
 
 /** Cada botón fijo suena como la tecla del teclado: así vale todo lo que ya sabe hacer (deshacer en Cortar, confirmar un giro de Malla…). */
@@ -14,6 +14,10 @@ const KEYS: Record<string, { key: string; code: string; ctrl: boolean }> = {
   delete: { key: 'Delete', code: 'Delete', ctrl: false },
   cancel: { key: 'Escape', code: 'Escape', ctrl: false },
   confirm: { key: 'Enter', code: 'Enter', ctrl: false },
+  // Mientras Malla gira o escala, 1, 2 y 3 fijan el eje X, Y o Z.
+  axis0: { key: '1', code: 'Digit1', ctrl: false },
+  axis1: { key: '2', code: 'Digit2', ctrl: false },
+  axis2: { key: '3', code: 'Digit3', ctrl: false },
 };
 
 function press({ key, code, ctrl }: { key: string; code: string; ctrl: boolean }): void {
@@ -33,9 +37,9 @@ export function createTouchBar(): TouchBar {
   });
 
   return {
-    sync(mode, pixels) {
+    sync(mode, pixels, transforming = false) {
       const touch = document.body.classList.contains('touch');
-      const key = `${touch}|${mode}|${pixels}`;
+      const key = `${touch}|${mode}|${pixels}|${transforming}`;
       if (key === shown) return;
       shown = key;
       bar.hidden = !touch;
@@ -43,6 +47,16 @@ export function createTouchBar(): TouchBar {
       modsEl.replaceChildren();
       deleteButton.hidden = !(mode === 'select' || mode === 'mesh');
       if (!touch) return;
+      if (transforming) {
+        // Los modificadores no sirven mientras se gira o escala: en su lugar, el eje.
+        ['X', 'Y', 'Z'].forEach((label, i) => {
+          const button = document.createElement('button');
+          button.textContent = label;
+          button.dataset.bar = `axis${i}`;
+          modsEl.append(button);
+        });
+        return;
+      }
       for (const { mod, label } of modButtons(mode, pixels)) {
         const button = document.createElement('button');
         button.textContent = label;

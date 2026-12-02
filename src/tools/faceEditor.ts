@@ -44,6 +44,8 @@ export class FaceEditor {
     canvas.addEventListener('pointermove', (e) => this.move(e));
     canvas.addEventListener('pointerup', () => this.up());
     canvas.addEventListener('pointercancel', () => this.up());
+    // Mantener el dedo sobre el lienzo no debe abrir el menú del navegador.
+    canvas.addEventListener('contextmenu', (e) => e.preventDefault());
     // Con el editor abierto, Ctrl+C y Ctrl+V copian y pegan píxeles en vez de piezas.
     document.addEventListener(
       'keydown',

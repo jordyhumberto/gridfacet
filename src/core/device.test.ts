@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import html from '../../index.html?raw';
-import { isTouchUi, layoutFor, parseTouchPref } from './device';
+import { clickSlop, dragThreshold, edgeRadius, isTouchUi, layoutFor, parseTouchPref, pickRadius, pointerKind } from './device';
 
 describe('dispositivo', () => {
   it('«Sí» y «No» mandan sobre lo que detecta el navegador', () => {
@@ -32,5 +32,20 @@ describe('dispositivo', () => {
     expect(html).toContain('id="touchMode"');
     expect(html).toContain('id="statusFloat"');
     expect(html).toContain('viewport-fit=cover');
+  });
+
+  it('reconoce el tipo de puntero', () => {
+    expect(pointerKind('touch')).toBe('touch');
+    expect(pointerKind('pen')).toBe('pen');
+    expect(pointerKind('mouse')).toBe('mouse');
+    expect(pointerKind('')).toBe('mouse');
+    expect(pointerKind(undefined)).toBe('mouse');
+  });
+
+  it('el dedo es más tolerante que el ratón y el lápiz queda en medio', () => {
+    expect([clickSlop('mouse'), clickSlop('pen'), clickSlop('touch')]).toEqual([4, 6, 12]);
+    expect([dragThreshold('mouse'), dragThreshold('pen'), dragThreshold('touch')]).toEqual([3, 5, 10]);
+    expect([pickRadius('mouse'), pickRadius('pen'), pickRadius('touch')]).toEqual([12, 12, 24]);
+    expect([edgeRadius('mouse'), edgeRadius('pen'), edgeRadius('touch')]).toEqual([8, 8, 18]);
   });
 });

@@ -639,10 +639,10 @@ Marca cada tarea al terminarla (`hecho`, `no aprobada`, `pendiente: motivo`) y a
 | 2.2 Usarlos en los clics | hecho | | En Malla la comparación de la línea ~1006 era `this.magnet !== (…)` (no `===` como decía la tabla); se cambió igual. Los cambios de `meshTool.ts` se hicieron por rango (todo `down`) y se comprobó que solo quedan lecturas directas en `handleKey` (teclado) |
 | 2.3 Tabla de botones por herramienta | hecho | | Las 11 filas se verificaron contra el código y la guía de cada herramienta; todas coinciden. «Copiar» (píxeles) solo actúa con la herramienta Mover (Ctrl+arrastrar copia en vez de mover) |
 | 2.4 La barra táctil | hecho | | `touchBar.sync` solo rehace los botones cuando cambian la herramienta, píxeles o el modo táctil (no en cada `resize`, que en móviles salta al mostrar u ocultar la barra del navegador). En Cortar hay que tocar «Confirmar» dos veces (cierra la región y luego corta), igual que Enter. En celular el espaciado de la barra se reduce para que quepan los cinco botones en 375 px |
-| 3.1 Tolerancias según el puntero | | | |
-| 3.2 Dos dedos nunca usan la herramienta | | | |
-| 3.3 Modales de Malla con el dedo | | | |
-| 3.4 Menú contextual en el editor de cara | | | |
+| 3.1 Tolerancias según el puntero | hecho | | `pointerKind` en `device.ts`; radios de vértice/arista y umbral de arrastre según ratón, lápiz o dedo (dedo: 24/18/10 px). Otros sitios siguen con `CLICK_MAX_MOVE` |
+| 3.2 Dos dedos nunca usan la herramienta | hecho | | `ui/touches.ts` cuenta los dedos en cualquier parte de la pantalla; el segundo dedo cancela el gesto (`cancelGesture`) y congela la cámara hasta levantar todos. Si se pierde un «soltar», un dedo primario nuevo reinicia la cuenta |
+| 3.3 Modales de Malla con el dedo | hecho | | Con dedo, soltar no confirma: Confirmar/Cancelar vienen de la barra y X/Y/Z reemplazan a los modificadores. Se usó el callback `modalChanged` del anfitrión (no el plan alternativo). El panel del celular no se cierra solo al iniciar el modal. Los botones de eje no existen en la pose de animación |
+| 3.4 Menú contextual en el editor de cara | hecho | | `contextmenu` con `preventDefault` en `faceEditor.ts` |
 | 4.1 Teclado numérico en los campos | | | |
 | 4.2 Editor de cara en pantallas chicas | | | |
 | 4.3 Lista de comprobación (una nota por fila) | | | |

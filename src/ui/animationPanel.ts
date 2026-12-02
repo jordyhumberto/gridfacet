@@ -329,6 +329,12 @@ export function createAnimationPanel(host: AnimationHost): AnimationPanel {
       if (!poseDrag || e.target !== renderer.domElement) return;
       e.stopImmediatePropagation();
       e.preventDefault();
+      // Con el dedo tocar no confirma: se confirma o cancela en la barra táctil, y cada arrastre parte de donde se apoya el dedo.
+      if (e.pointerType === 'touch') {
+        poseDrag.reference = null;
+        poseDrag.last = null;
+        return;
+      }
       if (e.button === 0) finishPoseDrag(true);
       else if (e.button === 2) finishPoseDrag(false);
     },
