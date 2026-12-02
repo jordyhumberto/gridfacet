@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { modAlt, modCtrl, modShift } from '../core/modifiers';
 import { PLANE_XY, PLANE_XZ, PLANE_YZ, axisAllowed, lockLabel, type AxisLock } from '../core/axisLock';
 import { faceNormal, type Piece, type Vec3 } from '../core/piece';
 import { MIRROR_TOLERANCE, pieceKey, reflectPiece, reflections, symmetrize, type Reflection, type Symmetry } from '../core/symmetry';
@@ -810,25 +811,25 @@ export class MeshTool {
       return;
     }
     if (!this.active || e.button !== 0) return;
-    if (e.altKey && !this.vertexAt(e.clientX, e.clientY)) {
+    if (modAlt(e) && !this.vertexAt(e.clientX, e.clientY)) {
       // Alt+clic sobre una arista le pone un vértice nuevo (en cuartos de su largo; Ctrl lo coloca donde se hizo clic).
       if (this.splitEdgeAt(e)) this.consume(e);
       return;
     }
     const hit = this.vertexAt(e.clientX, e.clientY);
-    if (this.removing && hit && !e.shiftKey && !e.ctrlKey && !e.metaKey) {
+    if (this.removing && hit && !modShift(e) && !modCtrl(e)) {
       // Quitar vértice: el vértice del clic es el único elegido y se quita (con simetría, su espejo también); un solo paso de deshacer.
       this.consume(e);
       this.selection = new Map([[hit.piece.id, new Set([hit.key])]]);
       this.deleteSelected();
       return;
     }
-    if (this.adding && !hit && !e.shiftKey) {
+    if (this.adding && !hit && !modShift(e)) {
       // Se anota el clic: al soltar sin haber movido el ratón se añade el vértice; si se arrastró, la cámara gira como siempre.
-      this.pendingAdd = { x: e.clientX, y: e.clientY, ctrl: e.ctrlKey || e.metaKey };
+      this.pendingAdd = { x: e.clientX, y: e.clientY, ctrl: modCtrl(e) };
     }
-    this.pendingEdge = !hit && !this.adding && !this.removing && !(e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey ? { x: e.clientX, y: e.clientY } : null;
-    if (!hit && e.shiftKey && !(e.ctrlKey || e.metaKey) && !e.altKey && !this.adding && !this.removing) {
+    this.pendingEdge = !hit && !this.adding && !this.removing && !modCtrl(e) && !modAlt(e) && !modShift(e) ? { x: e.clientX, y: e.clientY } : null;
+    if (!hit && modShift(e) && !modCtrl(e) && !modAlt(e) && !this.adding && !this.removing) {
       // Shift+clic sobre un segmento suma sus dos vértices a la elección; si ya estaban los dos, los quita (como Shift+clic en un vértice elegido).
       const edge = this.edgeAt(e.clientX, e.clientY);
       if (edge) {
@@ -852,7 +853,7 @@ export class MeshTool {
         return;
       }
     }
-    if (!hit && e.shiftKey && !(e.ctrlKey || e.metaKey)) {
+    if (!hit && modShift(e) && !modCtrl(e)) {
       // Shift+clic sobre una cara elige todos sus vértices (se suman a los que ya había).
       const face = this.faceAt(e.clientX, e.clientY);
       if (face) {
@@ -867,17 +868,17 @@ export class MeshTool {
     }
     if (hit) {
       this.consume(e);
-      if (!this.isSelected(hit.piece, hit.key)) this.select(hit.piece, hit.key, e.shiftKey);
-      else if (e.shiftKey && this.count > 1) this.selection.get(hit.piece.id)?.delete(hit.key);
+      if (!this.isSelected(hit.piece, hit.key)) this.select(hit.piece, hit.key, modShift(e));
+      else if (modShift(e) && this.count > 1) this.selection.get(hit.piece.id)?.delete(hit.key);
       this.paint();
       this.host.onSelectionChange();
       this.beginDrag(e, hit.position);
       return;
     }
-    if ((e.ctrlKey || e.metaKey) && !this.adding) {
+    if (modCtrl(e) && !this.adding) {
       // Ctrl y arrastrar en vacío dibuja un recuadro que elige todos los vértices que caen dentro, también los de detrás.
       this.consume(e);
-      this.marquee = { x: e.clientX, y: e.clientY, add: e.shiftKey };
+      this.marquee = { x: e.clientX, y: e.clientY, add: modShift(e) };
       this.host.setOrbit(false);
       this.host.domElement.setPointerCapture(e.pointerId);
     }
@@ -969,7 +970,7 @@ export class MeshTool {
   private move(e: PointerEvent): void {
     if (!this.active) return;
     if (this.modal) {
-      this.modal.last = { x: e.clientX, y: e.clientY, free: this.magnet === (e.ctrlKey || e.metaKey) };
+      this.modal.last = { x: e.clientX, y: e.clientY, free: this.magnet === modCtrl(e) };
       this.updateModal();
       return;
     }
@@ -1003,7 +1004,7 @@ export class MeshTool {
     if (slide) delta = alongSegment(delta);
     else if (this.axisLock !== null) delta = delta.map((v, i) => (axisAllowed(this.axisLock, i) ? v : 0)) as Vec3;
     // Con imán la posición final del vértice agarrado cae en la rejilla; sin él sigue al ratón. Ctrl invierte.
-    if (!slide && this.magnet !== (e.ctrlKey || e.metaKey)) {
+    if (!slide && this.magnet !== modCtrl(e)) {
       delta = delta.map((v, i) => {
         if (!axisAllowed(this.axisLock, i)) return 0;
         return Math.round((drag.anchor[i] + v) / SNAP_STEP) * SNAP_STEP - drag.anchor[i];
@@ -2542,7 +2543,7 @@ export class MeshTool {
     if (!best) return false;
     const { piece, a, b } = best as { piece: Piece; a: Vec3; b: Vec3; t: number };
     let t = (best as { t: number }).t;
-    const free = e.ctrlKey || e.metaKey || this.edgeDivisions === 0;
+    const free = modCtrl(e) || this.edgeDivisions === 0;
     if (!free) {
       const n = this.edgeDivisions;
       t = Math.min(1 - 1 / n, Math.max(1 / n, Math.round(t * n) / n));

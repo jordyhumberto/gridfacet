@@ -635,10 +635,10 @@ Marca cada tarea al terminarla (`hecho`, `no aprobada`, `pendiente: motivo`) y a
 | 1.3 Estilos táctiles | hecho | | Añadido sin estar en el plan, por fallos vistos al probar: en celular, el menú abierto deja 48 px libres para el botón «?» y 130 px abajo para la guía y la brújula; en modo táctil, un `select` con texto largo ya no ensancha el menú |
 | 1.4 Valores iniciales en pantallas chicas | hecho | | La guía empieza oculta también en tablet (todo lo que no es escritorio, ancho > 1100 px) |
 | 1.5 Mensajes con el menú cerrado | hecho | | |
-| 2.1 Modificadores virtuales | | | |
-| 2.2 Usarlos en los clics | | | |
-| 2.3 Tabla de botones por herramienta | | | |
-| 2.4 La barra táctil | | | |
+| 2.1 Modificadores virtuales | hecho | | |
+| 2.2 Usarlos en los clics | hecho | | En Malla la comparación de la línea ~1006 era `this.magnet !== (…)` (no `===` como decía la tabla); se cambió igual. Los cambios de `meshTool.ts` se hicieron por rango (todo `down`) y se comprobó que solo quedan lecturas directas en `handleKey` (teclado) |
+| 2.3 Tabla de botones por herramienta | hecho | | Las 11 filas se verificaron contra el código y la guía de cada herramienta; todas coinciden. «Copiar» (píxeles) solo actúa con la herramienta Mover (Ctrl+arrastrar copia en vez de mover) |
+| 2.4 La barra táctil | hecho | | `touchBar.sync` solo rehace los botones cuando cambian la herramienta, píxeles o el modo táctil (no en cada `resize`, que en móviles salta al mostrar u ocultar la barra del navegador). En Cortar hay que tocar «Confirmar» dos veces (cierra la región y luego corta), igual que Enter. En celular el espaciado de la barra se reduce para que quepan los cinco botones en 375 px |
 | 3.1 Tolerancias según el puntero | | | |
 | 3.2 Dos dedos nunca usan la herramienta | | | |
 | 3.3 Modales de Malla con el dedo | | | |

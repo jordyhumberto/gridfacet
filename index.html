@@ -177,6 +177,20 @@
       body[data-layout="phone"] #hint .guide { grid-template-columns: 1fr; }
       #statusFloat { position: fixed; top: calc(8px + env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); z-index: 7; max-width: calc(100vw - 120px); padding: 6px 12px; border-radius: 8px; background: rgba(20, 22, 28, 0.92); border: 1px solid #ffb020; color: #ffb020; font-size: 13px; pointer-events: none; }
       #statusFloat[hidden] { display: none; }
+      /* ——— Barra táctil (fase 2 del plan táctil) ——— */
+      #touchBar { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(6px + env(safe-area-inset-bottom)); z-index: 8; display: flex; gap: 6px; padding: 6px; max-width: calc(100vw - 12px); overflow-x: auto; box-sizing: border-box; background: rgba(20, 22, 28, 0.92); border: 1px solid #343944; border-radius: 10px; }
+      #touchBar[hidden] { display: none; }
+      #touchBar button { flex: none; min-height: 44px; min-width: 44px; padding: 6px 12px; font-size: 14px; background: #2a2f3a; color: inherit; border: 1px solid #3d4452; border-radius: 8px; touch-action: manipulation; }
+      #touchBar button[hidden] { display: none; }
+      #touchBar button.active { background: #3b6fd4; border-color: #6c98ee; }
+      #touchMods { display: flex; gap: 6px; }
+      #touchBar { scrollbar-width: none; }
+      #touchBar::-webkit-scrollbar { display: none; }
+      body[data-layout="phone"] #touchBar { gap: 4px; padding: 5px; }
+      body[data-layout="phone"] #touchMods { gap: 4px; }
+      body[data-layout="phone"] #touchBar button { padding: 6px 7px; font-size: 13px; }
+      body.touch #hint { bottom: calc(70px + env(safe-area-inset-bottom)); }
+      body.touch #axisCompass { bottom: calc(70px + env(safe-area-inset-bottom)); }
     </style>
   </head>
   <body>
@@ -199,6 +213,14 @@
     <div id="hint"></div>
     <canvas id="axisCompass" width="96" height="96" title="Hacia dónde apunta cada eje desde tu vista (X rojo, Y verde, Z azul). Clic en una letra: mirar desde ese eje"></canvas>
     <button id="helpFloat" data-shortcut="help" title="Ayuda y atajos ({key})">?</button>
+    <div id="touchBar" hidden>
+      <button data-bar="undo" title="Deshacer">Deshacer</button>
+      <button data-bar="redo" title="Rehacer">Rehacer</button>
+      <span id="touchMods"></span>
+      <button data-bar="delete" title="Borrar lo elegido">Borrar</button>
+      <button data-bar="cancel" title="Cancelar lo que tienes a medias">Cancelar</button>
+      <button data-bar="confirm" title="Confirmar o aplicar">Confirmar</button>
+    </div>
     <div id="hud">
       <div class="row" id="hudHead">
         <span id="fileName" title="Archivo del proyecto">Sin título</span>

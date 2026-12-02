@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { modCtrl } from '../core/modifiers';
 import { emptyAnimation, groupCentre, removeKey, resize as resizeAnimation, sampleTrack, setKey, trackOf, MAX_FPS, MAX_FRAMES, type Animation, type Pose } from '../core/animation';
 import type { Piece } from '../core/piece';
 import { AnimationPlayer } from '../render/animationPlayer';
@@ -319,7 +320,7 @@ export function createAnimationPanel(host: AnimationHost): AnimationPanel {
   }
   renderer.domElement.addEventListener('pointermove', (e) => {
     if (!poseDrag) return;
-    poseDrag.last = { x: e.clientX, y: e.clientY, free: e.ctrlKey || e.metaKey };
+    poseDrag.last = { x: e.clientX, y: e.clientY, free: modCtrl(e) };
     updatePoseDrag();
   });
   window.addEventListener(
