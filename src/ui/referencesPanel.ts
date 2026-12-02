@@ -74,6 +74,7 @@ export function createReferencesPanel(host: ReferencesHost): ReferencesPanel {
         wrap.append(`${label} `);
         const input = document.createElement('input');
         input.type = 'number';
+        input.inputMode = 'decimal';
         input.step = String(step);
         if (min !== undefined) input.min = String(min);
         input.value = String(+image[key].toFixed(2));

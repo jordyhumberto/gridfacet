@@ -168,6 +168,9 @@
       body.touch #helpFloat { width: 44px; height: 44px; }
       body.touch #hint button { min-height: 36px; padding: 4px 12px; font-size: 14px; }
       body.touch #hud { width: min(340px, calc(100vw - 16px)); top: calc(8px + env(safe-area-inset-top)); left: calc(8px + env(safe-area-inset-left)); max-height: calc(100dvh - 16px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); }
+      body[data-layout="phone"] #faceEditor { padding: 8px; }
+      body[data-layout="phone"] #faceEditorBox { padding: 8px; box-sizing: border-box; }
+      body[data-layout="phone"] #faceCanvas { max-width: 100%; height: auto !important; }
       body[data-layout="phone"] #hud { width: calc(100vw - 16px - env(safe-area-inset-left) - env(safe-area-inset-right)); }
       body[data-layout="phone"] #hud.closed { width: auto; max-width: calc(100vw - 72px); }
       /* Abierto, el menú deja libre arriba a la derecha (el botón «?») y abajo (la guía y la brújula). */
@@ -255,7 +258,7 @@
               <button data-place-size="0.75">¾</button>
               <button data-place-size="0.5">½</button>
               <button data-place-size="0.25">¼</button>
-              <input type="number" id="placeSizeInput" min="0.1" max="4" step="0.05" placeholder="otro" title="Escala exacta (1 = tamaño normal)" />
+              <input type="number" inputmode="decimal" id="placeSizeInput" min="0.1" max="4" step="0.05" placeholder="otro" title="Escala exacta (1 = tamaño normal)" />
             </div>
             <div class="row" id="slopeRow" title="Cómo se coloca una pieza sobre una cara inclinada, como el techo de rampas">
               <label>Pendiente
@@ -271,12 +274,12 @@
               <button data-thick="0.125">⅛</button>
               <button data-thick="0.25">¼</button>
               <button data-thick="0.5">½</button>
-              <input type="number" id="slabThickInput" min="0.02" max="4" step="0.025" placeholder="otro" title="Grosor exacto en celdas" />
+              <input type="number" inputmode="decimal" id="slabThickInput" min="0.02" max="4" step="0.025" placeholder="otro" title="Grosor exacto en celdas" />
             </div>
             <div class="row grid" data-tools="create"></div>
             <div class="row" id="triRow">
               <small id="triStats"></small>
-              <label title="Presupuesto de triángulos: se pone en rojo al pasarlo (un personaje PS1 ronda 300–800)">Máx <input type="number" id="triBudget" min="0" step="100" value="800" /></label>
+              <label title="Presupuesto de triángulos: se pone en rojo al pasarlo (un personaje PS1 ronda 300–800)">Máx <input type="number" inputmode="decimal" id="triBudget" min="0" step="100" value="800" /></label>
             </div>
           </div>
           <div class="toolGroup">
@@ -307,7 +310,7 @@
                 <option value="z">Z =</option>
               </select>
               <button data-plane="-" title="Bajar medio paso">−</button>
-              <input type="number" id="planeValue" step="0.5" />
+              <input type="number" inputmode="decimal" id="planeValue" step="0.5" />
               <button data-plane="+" title="Subir medio paso">+</button>
             </div>
             <label title="Con imán, al arrastrar, las piezas y los vértices caen en la rejilla (¼ de celda); sin imán siguen al ratón con suavidad. En Malla, Ctrl invierte el imán mientras arrastras"><input type="checkbox" id="magnet" /> Imán (rejilla)</label>
@@ -356,33 +359,33 @@
             <button data-grow-amount="0.5">½</button>
             <button data-grow-amount="0.75">¾</button>
             <button data-grow-amount="1">1</button>
-            <input type="number" id="growAmount" min="0.05" step="0.05" placeholder="otro" title="Cantidad exacta en celdas (1 = el ancho de un cubo)" />
+            <input type="number" inputmode="decimal" id="growAmount" min="0.05" step="0.05" placeholder="otro" title="Cantidad exacta en celdas (1 = el ancho de un cubo)" />
             <label title="Crece o hunde toda la cara conectada a la apuntada (por ejemplo un muro de 3×3 cubos) y no solo el cuadrito. Ctrl invierte la opción mientras se hace clic"><input type="checkbox" id="growAll" /> Toda la cara conectada</label>
           </div>
           <div class="row" id="shapeActions" hidden>
             <select id="shapeKind" title="Forma"></select>
-            <label title="Ancho (celdas)">X <input type="number" id="shapeW" min="0.25" step="0.25" value="1" /></label>
-            <label title="Alto (celdas)">Y <input type="number" id="shapeH" min="0.25" step="0.25" value="1" /></label>
-            <label title="Fondo (celdas)">Z <input type="number" id="shapeD" min="0.25" step="0.25" value="1" /></label>
-            <label title="Lados: pocos dan un prisma o una pirámide, muchos una forma redonda">Lados <input type="number" id="shapeSides" min="3" max="20" step="1" value="12" /></label>
+            <label title="Ancho (celdas)">X <input type="number" inputmode="decimal" id="shapeW" min="0.25" step="0.25" value="1" /></label>
+            <label title="Alto (celdas)">Y <input type="number" inputmode="decimal" id="shapeH" min="0.25" step="0.25" value="1" /></label>
+            <label title="Fondo (celdas)">Z <input type="number" inputmode="decimal" id="shapeD" min="0.25" step="0.25" value="1" /></label>
+            <label title="Lados: pocos dan un prisma o una pirámide, muchos una forma redonda">Lados <input type="number" inputmode="numeric" id="shapeSides" min="3" max="20" step="1" value="12" /></label>
           </div>
           <div id="sphereActions" hidden>
             <div class="row">
               <select id="shapeSection" title="Cuánto de la esfera se conserva"></select>
-              <label id="shapeCutRow" title="Casquete: altura del corte (0 es por la mitad, positivo deja solo la punta, negativo casi entera)" hidden>Corte <input type="number" id="shapeCut" min="-0.9" max="0.9" step="0.1" value="0.4" /></label>
-              <label id="shapeAngleRow" title="Gajo: ángulo de la cuña en grados (10 a 180)" hidden>Ángulo <input type="number" id="shapeAngle" min="10" max="180" step="10" value="90" /></label>
+              <label id="shapeCutRow" title="Casquete: altura del corte (0 es por la mitad, positivo deja solo la punta, negativo casi entera)" hidden>Corte <input type="number" inputmode="decimal" id="shapeCut" min="-0.9" max="0.9" step="0.1" value="0.4" /></label>
+              <label id="shapeAngleRow" title="Gajo: ángulo de la cuña en grados (10 a 180)" hidden>Ángulo <input type="number" inputmode="decimal" id="shapeAngle" min="10" max="180" step="10" value="90" /></label>
             </div>
             <div class="row">
-              <label title="Anillos de arriba abajo: pocos dan una esfera más facetada (2 a 8)">Anillos <input type="number" id="shapeRings" min="2" max="8" step="1" value="4" /></label>
+              <label title="Anillos de arriba abajo: pocos dan una esfera más facetada (2 a 8)">Anillos <input type="number" inputmode="numeric" id="shapeRings" min="2" max="8" step="1" value="4" /></label>
               <button data-detail="6,3" title="6 lados × 3 anillos">Bajo</button>
               <button data-detail="8,4" title="8 lados × 4 anillos">Medio</button>
               <button data-detail="12,6" title="12 lados × 6 anillos">Alto</button>
             </div>
             <div class="row">
               <small>Girar°</small>
-              <label>X <input type="number" id="shapeTurnX" step="15" value="0" /></label>
-              <label>Y <input type="number" id="shapeTurnY" step="15" value="0" /></label>
-              <label>Z <input type="number" id="shapeTurnZ" step="15" value="0" /></label>
+              <label>X <input type="number" inputmode="decimal" id="shapeTurnX" step="15" value="0" /></label>
+              <label>Y <input type="number" inputmode="decimal" id="shapeTurnY" step="15" value="0" /></label>
+              <label>Z <input type="number" inputmode="decimal" id="shapeTurnZ" step="15" value="0" /></label>
             </div>
             <div class="row">
               <label title="La cara plana del corte se apoya en la superficie que apuntas; sin esto la cúpula siempre mira hacia arriba"><input type="checkbox" id="shapeAuto" checked /> Cara plana contra la superficie</label>
@@ -484,7 +487,7 @@
             <button type="button" class="iconBtn" data-mesh="delete" title="Borrar vértices: Quita los vértices elegidos (Supr)" data-icon="delete" aria-label="Borrar vértices">Supr</button>
             <button type="button" class="iconBtn" data-mesh="snap" title="Vértices a la rejilla: Lleva los vértices elegidos a la rejilla de ¼ de celda" data-icon="snap" aria-label="Vértices a la rejilla"></button>
             <button type="button" class="iconBtn" data-mesh="weld" title="Soldar cercanos: Junta los vértices que están casi uno encima de otro (a menos de la distancia que pongas): cada grupo pasa a su punto medio y las caras que se quedan sin superficie desaparecen. Con vértices elegidos actúa solo sobre ellos; sin elegir ninguno, sobre todas las piezas que se ven. Con simetría el resultado sigue siendo simétrico" data-icon="weld" aria-label="Soldar cercanos"></button>
-            <label class="iconToggle" title="Distancia: Distancia máxima, en celdas, para que dos vértices cuenten como «casi encima»"><span data-icon="distance"></span><input type="number" id="meshWeldDistance" min="0.0001" step="0.001" value="0.002" style="width:64px" aria-label="Distancia" /></label>
+            <label class="iconToggle" title="Distancia: Distancia máxima, en celdas, para que dos vértices cuenten como «casi encima»"><span data-icon="distance"></span><input type="number" inputmode="decimal" id="meshWeldDistance" min="0.0001" step="0.001" value="0.002" style="width:64px" aria-label="Distancia" /></label>
             </div>
             <div class="meshGroup">
               <span class="groupTitle">Transformar</span>
@@ -501,13 +504,13 @@
             <button type="button" class="iconBtn" data-mesh="push" data-shortcut="mesh:push" title="Empujar cara: Empuja o jala las caras cuyos vértices están todos elegidos a lo largo de su normal, sin torcerlas: mueve el ratón en la dirección de la cara, clic confirma, Esc cancela. Atajo: tecla {key}" data-icon="push" aria-label="Empujar cara">{key}</button>
             <button type="button" class="iconBtn" data-mesh="delface" data-shortcut="mesh:delface" title="Borrar cara: Quita las caras cuyos vértices están todos elegidos: la pieza queda abierta. Atajo: tecla {key}" data-icon="delface" aria-label="Borrar cara">{key}</button>
             <button type="button" class="iconBtn" data-mesh="flip" title="Invertir cara: Da la vuelta a las caras cuyos vértices están todos elegidos" data-icon="flip" aria-label="Invertir cara"></button>
-            <label class="iconToggle" title="Cuánto crece: Cuánto crece la cara al usar «Cara desde segmento» o «Extruir cara» (en celdas; 1 = el ancho de un cubo). Después puedes mover los vértices nuevos para ajustarla"><span data-icon="growAmount"></span><input type="number" id="meshGrowAmount" min="0.05" step="0.05" value="0.5" style="width:56px" aria-label="Cuánto crece" /></label>
+            <label class="iconToggle" title="Cuánto crece: Cuánto crece la cara al usar «Cara desde segmento» o «Extruir cara» (en celdas; 1 = el ancho de un cubo). Después puedes mover los vértices nuevos para ajustarla"><span data-icon="growAmount"></span><input type="number" inputmode="decimal" id="meshGrowAmount" min="0.05" step="0.05" value="0.5" style="width:56px" aria-label="Cuánto crece" /></label>
             <button type="button" class="iconBtn" data-mesh="growedge" title="Cara desde segmento: Con dos vértices elegidos, hace crecer una cara desde su segmento, perpendicular a él (hacia fuera si el segmento es una arista de la pieza); los dos vértices nuevos quedan elegidos para moverlos" data-icon="growedge" aria-label="Cara desde segmento"></button>
             <button type="button" class="iconBtn" data-mesh="extrude" data-shortcut="mesh:extrude" title="Extruir cara: Extruye las caras cuyos vértices están todos elegidos y deja elegidos los vértices de arriba para moverlos. Atajo: tecla {key}" data-icon="extrude" aria-label="Extruir cara">{key}</button>
             </div>
             <div class="meshGroup">
               <span class="groupTitle">Segmentos</span>
-            <label class="iconToggle" data-shortcut="tool:bevel" title="Tamaño del chaflán: Cuánto se corta la esquina en un chaflán, en celdas (medido sobre los segmentos vecinos; tiene que ser menor que ellos). Es el mismo tamaño que el de la herramienta Chaflán ({key})"><span data-icon="bevelSize"></span><input type="number" id="meshBevelSize" min="0.02" step="0.05" value="0.25" style="width:56px" aria-label="Tamaño del chaflán" /></label>
+            <label class="iconToggle" data-shortcut="tool:bevel" title="Tamaño del chaflán: Cuánto se corta la esquina en un chaflán, en celdas (medido sobre los segmentos vecinos; tiene que ser menor que ellos). Es el mismo tamaño que el de la herramienta Chaflán ({key})"><span data-icon="bevelSize"></span><input type="number" inputmode="decimal" id="meshBevelSize" min="0.02" step="0.05" value="0.25" style="width:56px" aria-label="Tamaño del chaflán" /></label>
             <button type="button" class="iconBtn" data-mesh="bevel" title="Chaflán de la arista entre dos vértices elegidos: corta sus esquinas y deja una cara nueva entre las dos caras de la arista. Cada extremo tiene que tocar tres caras, como la esquina de un cubo" data-icon="bevel" aria-label="Chaflán"></button>
             <button type="button" class="iconBtn" data-mesh="ring" title="Corte en anillo: Con los dos vértices de una arista elegidos, parte por la mitad todas las caras de cuatro lados que atraviesa en fila (la vuelta entera si cierra): pone un vértice nuevo en medio de cada arista y los deja elegidos. La forma no cambia" data-icon="ring" aria-label="Corte en anillo"></button>
             <button type="button" class="iconBtn" data-mesh="separate" title="Separar: Con los vértices de un contorno cerrado elegidos (que dé la vuelta a la parte que quieres desprender), divide la pieza en dos y tapa los dos huecos. Los pasos pueden ir por aristas o cruzar caras, y sirve en figuras con partes hundidas. Después mueve cada parte con Elegir" data-icon="separate" aria-label="Separar"></button>
@@ -535,7 +538,7 @@
             <small>R: girar · T: escalar (mueve el ratón, clic confirma) · M: extruir cara · Clic en un segmento: elige sus dos vértices (doble clic: lo sigue recto) · Shift+clic en una cara: elige sus vértices · Alt+clic en una arista: vértice nuevo · Arrastra un vértice · 1/2/3 fija el eje X/Y/Z · Ctrl+arrastrar en vacío: recuadro · Ctrl al arrastrar: sin imán</small>
           </div>
           <div class="row" id="bevelActions" hidden>
-            <label title="Distancia de la arista a cada lado del chaflán, en celdas. Es el mismo tamaño que el de «Chaflán» en Malla">Tamaño <input type="number" id="bevelSize" min="0.02" step="0.05" value="0.25" /></label>
+            <label title="Distancia de la arista a cada lado del chaflán, en celdas. Es el mismo tamaño que el de «Chaflán» en Malla">Tamaño <input type="number" inputmode="decimal" id="bevelSize" min="0.02" step="0.05" value="0.25" /></label>
             <small>Clic en una arista la corta en chaflán</small>
           </div>
           <div class="row" id="faceActions" hidden>
@@ -543,10 +546,10 @@
               <option value="extrude">Extruir / cavar</option>
               <option value="split">Dividir</option>
             </select>
-            <label title="Celdas que sale la cara; con signo negativo cava hacia dentro">Dist. <input type="number" id="faceDist" step="0.25" value="0.5" /></label>
-            <label title="Tamaño del extremo respecto a la cara: 1 recto, 0,5 estrecho, 0 en punta">Punta <input type="number" id="faceTaper" min="0" max="3" step="0.1" value="1" /></label>
-            <label title="Cuánto se separa del borde de la cara (0 a 0,9): deja un reborde alrededor del cráter o del saliente">Borde <input type="number" id="faceInset" min="0" max="0.9" step="0.05" value="0" /></label>
-            <label title="Dónde corta, contando desde la cara: 0,5 es por la mitad">Corte <input type="number" id="faceFraction" min="0.05" max="0.95" step="0.05" value="0.5" /></label>
+            <label title="Celdas que sale la cara; con signo negativo cava hacia dentro">Dist. <input type="number" inputmode="decimal" id="faceDist" step="0.25" value="0.5" /></label>
+            <label title="Tamaño del extremo respecto a la cara: 1 recto, 0,5 estrecho, 0 en punta">Punta <input type="number" inputmode="decimal" id="faceTaper" min="0" max="3" step="0.1" value="1" /></label>
+            <label title="Cuánto se separa del borde de la cara (0 a 0,9): deja un reborde alrededor del cráter o del saliente">Borde <input type="number" inputmode="decimal" id="faceInset" min="0" max="0.9" step="0.05" value="0" /></label>
+            <label title="Dónde corta, contando desde la cara: 0,5 es por la mitad">Corte <input type="number" inputmode="decimal" id="faceFraction" min="0.05" max="0.95" step="0.05" value="0.5" /></label>
           </div>
         </section>
         <section id="inspector" hidden>
@@ -604,30 +607,30 @@
           <div id="inspectorFields" hidden>
             <div class="row" id="inspectorPos" title="Centro de la selección, en celdas">
               <small>Centro</small>
-              <label>X <input type="number" data-ins="px" step="0.25" /></label>
-              <label>Y <input type="number" data-ins="py" step="0.25" /></label>
-              <label>Z <input type="number" data-ins="pz" step="0.25" /></label>
+              <label>X <input type="number" inputmode="decimal" data-ins="px" step="0.25" /></label>
+              <label>Y <input type="number" inputmode="decimal" data-ins="py" step="0.25" /></label>
+              <label>Z <input type="number" inputmode="decimal" data-ins="pz" step="0.25" /></label>
             </div>
             <div class="row" id="inspectorSize" title="Tamaño de la caja de la selección, en celdas; al cambiarlo se escala">
               <small>Tamaño</small>
-              <label>X <input type="number" data-ins="sx" min="0.01" step="0.25" /></label>
-              <label>Y <input type="number" data-ins="sy" min="0.01" step="0.25" /></label>
-              <label>Z <input type="number" data-ins="sz" min="0.01" step="0.25" /></label>
+              <label>X <input type="number" inputmode="decimal" data-ins="sx" min="0.01" step="0.25" /></label>
+              <label>Y <input type="number" inputmode="decimal" data-ins="sy" min="0.01" step="0.25" /></label>
+              <label>Z <input type="number" inputmode="decimal" data-ins="sz" min="0.01" step="0.25" /></label>
             </div>
             <div class="row" id="inspectorRot" title="Gira la selección ese ángulo alrededor de su centro">
               <small>Girar</small>
               <button data-rot="x" title="Alrededor de X">X</button>
               <button data-rot="y" title="Alrededor de Y (vertical)">Y</button>
               <button data-rot="z" title="Alrededor de Z">Z</button>
-              <input type="number" id="rotAngle" value="15" step="5" />°
+              <input type="number" inputmode="decimal" id="rotAngle" value="15" step="5" />°
               <button data-rot-sign="-1" title="Sentido contrario">±</button>
             </div>
             <div class="row" id="repeatRow" title="Copia la selección en serie: cada copia suma otro desplazamiento, giro y escala">
               <small>Repetir</small>
-              <label>× <input type="number" data-rep="n" min="1" max="60" step="1" value="3" /></label>
-              <label>Mover <input type="number" data-rep="mx" step="0.25" value="1" /><input type="number" data-rep="my" step="0.25" value="0" /><input type="number" data-rep="mz" step="0.25" value="0" /></label>
-              <label>Girar° <input type="number" data-rep="rx" step="5" value="0" /><input type="number" data-rep="ry" step="5" value="0" /><input type="number" data-rep="rz" step="5" value="0" /></label>
-              <label>Escala <input type="number" data-rep="s" min="0.1" step="0.05" value="1" /></label>
+              <label>× <input type="number" inputmode="numeric" data-rep="n" min="1" max="60" step="1" value="3" /></label>
+              <label>Mover <input type="number" inputmode="decimal" data-rep="mx" step="0.25" value="1" /><input type="number" inputmode="decimal" data-rep="my" step="0.25" value="0" /><input type="number" inputmode="decimal" data-rep="mz" step="0.25" value="0" /></label>
+              <label>Girar° <input type="number" inputmode="decimal" data-rep="rx" step="5" value="0" /><input type="number" inputmode="decimal" data-rep="ry" step="5" value="0" /><input type="number" inputmode="decimal" data-rep="rz" step="5" value="0" /></label>
+              <label>Escala <input type="number" inputmode="decimal" data-rep="s" min="0.1" step="0.05" value="1" /></label>
               <button>Repetir</button>
             </div>
 
@@ -671,24 +674,24 @@
             <small id="animFrameLabel"></small>
           </div>
           <div class="row">
-            <label title="Cuántos fotogramas dura la animación">Fotogramas <input type="number" id="animFrames" min="2" max="1000" step="1" /></label>
-            <label title="Fotogramas por segundo">FPS <input type="number" id="animFps" min="1" max="60" step="1" /></label>
+            <label title="Cuántos fotogramas dura la animación">Fotogramas <input type="number" inputmode="numeric" id="animFrames" min="2" max="1000" step="1" /></label>
+            <label title="Fotogramas por segundo">FPS <input type="number" inputmode="numeric" id="animFps" min="1" max="60" step="1" /></label>
           </div>
           <small id="animGroup"></small>
           <div class="row" id="animPose" hidden>
             <small>Mover</small>
-            <label>X <input type="number" data-anim="px" step="0.25" /></label>
-            <label>Y <input type="number" data-anim="py" step="0.25" /></label>
-            <label>Z <input type="number" data-anim="pz" step="0.25" /></label>
+            <label>X <input type="number" inputmode="decimal" data-anim="px" step="0.25" /></label>
+            <label>Y <input type="number" inputmode="decimal" data-anim="py" step="0.25" /></label>
+            <label>Z <input type="number" inputmode="decimal" data-anim="pz" step="0.25" /></label>
           </div>
           <div class="row" id="animPoseRot" hidden>
             <small>Girar°</small>
-            <label>X <input type="number" data-anim="rx" step="5" /></label>
-            <label>Y <input type="number" data-anim="ry" step="5" /></label>
-            <label>Z <input type="number" data-anim="rz" step="5" /></label>
+            <label>X <input type="number" inputmode="decimal" data-anim="rx" step="5" /></label>
+            <label>Y <input type="number" inputmode="decimal" data-anim="ry" step="5" /></label>
+            <label>Z <input type="number" inputmode="decimal" data-anim="rz" step="5" /></label>
           </div>
           <div class="row" id="animPoseScale" hidden>
-            <label title="Escala del grupo (1 = tamaño normal)">Escala <input type="number" data-anim="s" step="0.1" min="0.05" /></label>
+            <label title="Escala del grupo (1 = tamaño normal)">Escala <input type="number" inputmode="decimal" data-anim="s" step="0.1" min="0.05" /></label>
           </div>
           <div class="row" id="animMouseRow" hidden>
             <button data-animpose="move" title="Mueve el grupo con el ratón en este fotograma: 1/2/3 fija el eje X/Y/Z, Ctrl sin imán, clic confirma y pone la clave">Mover</button>
@@ -704,9 +707,9 @@
         <section>
           <h4><span class="title">Simetría</span></h4>
           <div class="row" id="symRow" title="Lo que hagas se repite reflejado en los ejes activos">
-            <label><input type="checkbox" data-sym="x" /> X</label><input type="number" data-symc="x" step="0.5" title="Posición del plano X" />
-            <label><input type="checkbox" data-sym="y" /> Y</label><input type="number" data-symc="y" step="0.5" title="Altura del plano Y" />
-            <label><input type="checkbox" data-sym="z" /> Z</label><input type="number" data-symc="z" step="0.5" title="Posición del plano Z" />
+            <label><input type="checkbox" data-sym="x" /> X</label><input type="number" inputmode="decimal" data-symc="x" step="0.5" title="Posición del plano X" />
+            <label><input type="checkbox" data-sym="y" /> Y</label><input type="number" inputmode="decimal" data-symc="y" step="0.5" title="Altura del plano Y" />
+            <label><input type="checkbox" data-sym="z" /> Z</label><input type="number" inputmode="decimal" data-symc="z" step="0.5" title="Posición del plano Z" />
           </div>
         </section>
         <section>
@@ -733,7 +736,7 @@
           <div class="row" id="sizeRow" title="Tamaño de la sala: celdas por lado">
             <small>Tamaño:</small>
             <button data-size="-" title="Más pequeña">−</button>
-            <input type="number" id="gridSize" min="4" max="128" step="2" />
+            <input type="number" inputmode="decimal" id="gridSize" min="4" max="128" step="2" />
             <button data-size="+" title="Más grande">+</button>
             <small id="sizeLabel"></small>
           </div>
