@@ -53,7 +53,9 @@ Tu computadora puede hacer de servidor para que entres desde un celular o una ta
 - La primera vez, Windows pregunta si permite el acceso a Node.js: acepta para redes privadas. Si el otro dispositivo no conecta, casi siempre es el cortafuegos.
 - La dirección puede cambiar otro día: vuelve a mirarla.
 - Solo funciona mientras el servidor esté abierto en tu PC, y solo dentro de tu red.
-- Lo que guardes desde el otro dispositivo queda en ese dispositivo (en sus descargas).
+- **Guardar en el PC** y **Abrir del PC…** (en Archivo) guardan y abren proyectos en la carpeta `proyectos/` de este repositorio (o la que indiques con la variable `GRIDFACET_PROYECTOS`), así todos tus dispositivos ven los mismos archivos. Cada guardado encima deja una copia `.bak` de la versión anterior.
+- Ojo: mientras el servidor esté abierto, cualquiera conectado a tu wifi puede leer y guardar en esa carpeta. No hay contraseña; úsalo solo en una red de confianza.
+- El botón normal **Guardar** sigue descargando en el dispositivo desde el que lo usas.
 
 ## Estructura
 
