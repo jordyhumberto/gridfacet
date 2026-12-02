@@ -643,10 +643,10 @@ Marca cada tarea al terminarla (`hecho`, `no aprobada`, `pendiente: motivo`) y a
 | 3.2 Dos dedos nunca usan la herramienta | hecho | | `ui/touches.ts` cuenta los dedos en cualquier parte de la pantalla; el segundo dedo cancela el gesto (`cancelGesture`) y congela la cámara hasta levantar todos. Si se pierde un «soltar», un dedo primario nuevo reinicia la cuenta |
 | 3.3 Modales de Malla con el dedo | hecho | | Con dedo, soltar no confirma: Confirmar/Cancelar vienen de la barra y X/Y/Z reemplazan a los modificadores. Se usó el callback `modalChanged` del anfitrión (no el plan alternativo). El panel del celular no se cierra solo al iniciar el modal. Los botones de eje no existen en la pose de animación |
 | 3.4 Menú contextual en el editor de cara | hecho | | `contextmenu` con `preventDefault` en `faceEditor.ts` |
-| 4.1 Teclado numérico en los campos | | | |
-| 4.2 Editor de cara en pantallas chicas | | | |
-| 4.3 Lista de comprobación (una nota por fila) | | | |
-| 4.4 Arreglos pequeños | | | |
+| 4.1 Teclado numérico en los campos | hecho | | 51 campos de `index.html` (`decimal`; `numeric` los de `step="1"`) más el campo de `referencesPanel.ts`, que se crea por código |
+| 4.2 Editor de cara en pantallas chicas | hecho | | En 375 px el lienzo de 520 px se salía: reglas añadidas para `data-layout="phone"` (lienzo `max-width: 100%` con `height: auto !important`, porque el alto va en línea; caja con `border-box`). Queda cuadrado de 342 px sin desplazamiento; `cellAt` usa `getBoundingClientRect`, así que sigue acertando la celda |
+| 4.3 Lista de comprobación (una nota por fila) | parcial | | Probado con eventos táctiles simulados en 375 px: Colocar (un toque = una pieza) y Elegir (arrastrar mueve). **Pendiente: el resto de filas** (Borrar, Cortar, Rellenar, Figura, Punto guía, Crecer/Hundir, Forma, Chaflán, Cara, Pintar, Malla, paneles, Animación, Archivo, Ayuda) hay que recorrerlas con un dispositivo real |
+| 4.4 Arreglos pequeños | hecho | | Solo los de 4.1 y 4.2; no se multiplicaron tolerancias fuera de `meshTool` porque ninguna fila probada falló |
 | 5.1 Solo el lápiz dibuja | | | |
 | 5.2 Presión en Pintar píxeles | | | |
 | 5.3 Botón lateral del lápiz (verificar) | | | |
