@@ -17,6 +17,7 @@ import { parseHexColors, parsePalettes, toHexText, upsertPalette, type Palette }
 import { insertModel } from './core/addModel';
 import { serializeProject } from './core/project';
 import { createFiles } from './ui/files';
+import { createLanPanel } from './ui/lanPanel';
 import { createKeyboard, type KeyActions } from './ui/keyboard';
 import { createPlacement } from './ui/placement';
 import { createPixelPanel } from './ui/pixelPanel';
@@ -161,6 +162,7 @@ const outlineTool = new OutlineTool(scene3d, model, () => outlineSink, (normal) 
 const fillTool = new FillTool(scene3d, model, () => color, (message) => (statusEl.textContent = message), expand);
 const cutTool = new CutTool(scene3d, model, selection, (message) => (statusEl.textContent = message), () => symmetry);
 
+createLanPanel(statusEl);
 const files = createFiles({
   model,
   statusEl,

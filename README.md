@@ -44,6 +44,17 @@ En [`ejemplos/`](ejemplos) hay un gato, un árbol, un tiburón y una cabeza low 
 npx vite-node scripts/tiburon.ts
 ```
 
+## Usarlo desde otros dispositivos de tu red
+
+Tu computadora puede hacer de servidor para que entres desde un celular o una tablet, sin subir nada a internet:
+
+- Arranca con `npm run dev:red` (o con `npm run servir`, que compila primero y va más fluido en móviles).
+- En el otro dispositivo abre la dirección «Network» que muestra la terminal, o la que muestra el botón **Otros dispositivos…** del panel Archivo. Los dos equipos deben estar en la misma wifi.
+- La primera vez, Windows pregunta si permite el acceso a Node.js: acepta para redes privadas. Si el otro dispositivo no conecta, casi siempre es el cortafuegos.
+- La dirección puede cambiar otro día: vuelve a mirarla.
+- Solo funciona mientras el servidor esté abierto en tu PC, y solo dentro de tu red.
+- Lo que guardes desde el otro dispositivo queda en ese dispositivo (en sus descargas).
+
 ## Estructura
 
 - `src/core/`: geometría y operaciones sobre piezas (corte, casco convexo, resta, extrusión, exportación…), con sus pruebas.

@@ -625,11 +625,11 @@ Marca cada tarea al terminarla (`hecho`, `no aprobada`, `pendiente: motivo`) y a
 
 | Tarea | Estado | PR | Notas |
 |---|---|---|---|
-| 0.1 Atajos `dev:red` y `servir` | | | |
-| 0.2 Dirección de red (`/__red`) | | | |
-| 0.3 Botón «Otros dispositivos…» | | | |
-| 0.4 Código QR (requiere aprobación) | | | |
-| 0.5 README de red local | | | |
+| 0.1 Atajos `dev:red` y `servir` | hecho | | |
+| 0.2 Dirección de red (`/__red`) | hecho | | La respuesta lleva `Access-Control-Allow-Origin: *`: sin eso el navegador bloquea la comprobación de 0.3 paso 3 entre `localhost` y la IP de la wifi |
+| 0.3 Botón «Otros dispositivos…» | hecho | | |
+| 0.4 Código QR (requiere aprobación) | pendiente: falta la aprobación del dueño para añadir `qrcode` | | |
+| 0.5 README de red local | hecho | | |
 | 1.1 Detectar modo táctil y tamaño | | | |
 | 1.2 Control «Pantalla táctil» | | | |
 | 1.3 Estilos táctiles | | | |
