@@ -652,7 +652,7 @@ Marca cada tarea al terminarla (`hecho`, `no aprobada`, `pendiente: motivo`) y a
 | 5.3 Botón lateral del lápiz (verificar) | hecho | | Con un giro de Malla en curso, un evento `button: 2` de tipo lápiz lo cancela y deja la malla como estaba |
 | 6.1 Servicio de archivos | hecho | | `servidor/proyectos.ts` (+ 4 pruebas) con GET/PUT `/api/proyectos`; `validName` vive en `src/core/projectName.ts` y la comparten página y servidor. Probado en vivo: lista 200, nombre malo 400, inexistente 404, JSON inválido 400, otro método 405. Carpeta `proyectos/` (ignorada por git) o `GRIDFACET_PROYECTOS`; se usó la de por defecto sin consultar aparte al dueño |
 | 6.2 Guardar en el PC / Abrir del PC | hecho | | Botones en Archivo, ocultos si el servidor no responde. Probado: guardar crea el archivo, guardar de nuevo deja el `.bak` sin preguntar, «Abrir del PC…» lo lista y lo recarga igual. «Abrir» reutiliza `openProject`. README actualizado con el aviso de que no hay contraseña. No probado desde otro dispositivo real |
-| 7.1 Autoguardado al salir | | | |
-| 7.2 Control de calidad | | | |
-| 7.3 Ayuda y README | | | |
-| 7.4 Prueba final con el dueño | | | |
+| 7.1 Autoguardado al salir | hecho | | `flushAutosave()` en `files.ts` (solo guarda si había una copia pendiente), llamada al ocultar la pestaña y en `pagehide`. Probado: cambio + `pagehide` deja `gridfacet.autosave` escrito |
+| 7.2 Control de calidad | hecho | | Selector «Calidad» en Vista (`gridfacet.quality`): Alta = hasta 2 píxeles por punto, Media = 1. Se aplica al arrancar y al cambiar. Probado: el lienzo pasa de 2× a 1× y vuelve |
+| 7.3 Ayuda y README | hecho | | Sección «Pantalla táctil y lápiz» en `#helpBody` (el buscador de la ayuda ya recorre esas entradas, así que no se duplicó nada en `help.ts`); línea táctil al final de la guía de cada herramienta; sección nueva en el README |
+| 7.4 Prueba final con el dueño | pendiente: la hace el dueño con sus dispositivos reales (`npm run servir`), con la lista del plan | | |
