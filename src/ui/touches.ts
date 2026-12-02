@@ -9,6 +9,16 @@ export const touchCount = (): number => ids.size;
 /** Hubo más de un dedo en este gesto: las herramientas no deben actuar hasta que se levanten todos. */
 export const multiTouch = (): boolean => blocked;
 
+let penOnly = false;
+
+/** Con «Solo el lápiz dibuja», los dedos y la palma solo mueven la cámara. */
+export const setPenOnly = (on: boolean): void => {
+  penOnly = on;
+};
+
+/** Las herramientas no deben actuar con este puntero: hay varios dedos, o solo vale el lápiz y es un dedo. */
+export const toolBlocked = (e: { pointerType: string }): boolean => blocked || (penOnly && e.pointerType === 'touch');
+
 function reset(): void {
   ids.clear();
   blocked = false;

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { multiTouch, touchCount, watchTouches } from './touches';
+import { multiTouch, setPenOnly, toolBlocked, touchCount, watchTouches } from './touches';
 
 const target = new EventTarget();
 let second = 0;
@@ -50,5 +50,12 @@ describe('dedos en la pantalla', () => {
     fire('pointerdown', 1, 'touch', true);
     fire('pointercancel', 1);
     expect(touchCount()).toBe(0);
+  });
+
+  it('«Solo el lápiz dibuja» deja pasar al lápiz y al ratón, pero no al dedo', () => {
+    setPenOnly(true);
+    expect([toolBlocked({ pointerType: 'touch' }), toolBlocked({ pointerType: 'pen' }), toolBlocked({ pointerType: 'mouse' })]).toEqual([true, false, false]);
+    setPenOnly(false);
+    expect(toolBlocked({ pointerType: 'touch' })).toBe(false);
   });
 });

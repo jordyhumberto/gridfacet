@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { dragThreshold, edgeRadius, pickRadius, pointerKind, type PointerKind } from '../core/device';
-import { multiTouch } from '../ui/touches';
+import { toolBlocked } from '../ui/touches';
 import { modAlt, modCtrl, modShift } from '../core/modifiers';
 import { PLANE_XY, PLANE_XZ, PLANE_YZ, axisAllowed, lockLabel, type AxisLock } from '../core/axisLock';
 import { faceNormal, type Piece, type Vec3 } from '../core/piece';
@@ -809,7 +809,7 @@ export class MeshTool {
 
   private down(e: PointerEvent): void {
     this.kind = pointerKind(e.pointerType);
-    if (multiTouch()) return;
+    if (toolBlocked(e)) return;
     if (this.active && this.modal) {
       // Mientras se gira o escala, el clic izquierdo confirma y el derecho cancela.
       this.consume(e);

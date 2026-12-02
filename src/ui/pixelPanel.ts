@@ -1,6 +1,8 @@
 import * as THREE from 'three';
 import { modAlt, modCtrl } from '../core/modifiers';
-import { multiTouch } from './touches';
+import { toolBlocked } from './touches';
+import { pointerKind } from '../core/device';
+import { pressureSize } from '../core/pressure';
 import { facesAt } from '../core/paint';
 import type { BrushOptions, PixelEdit, Rect } from '../core/pixels';
 import { copyRegion, editRegion, paintCell, pasteRegion, pixelClipboard, rectBetween, texelAt, textureOfFace, visibleColor, withFaceTexture } from '../core/pixels';
@@ -73,6 +75,23 @@ export function createPixelPanel(host: PixelHost): PixelPanel {
   const pixelModeEl = document.getElementById('pixelMode') as HTMLInputElement;
   const pixelToolEl = document.getElementById('pixelTool') as HTMLSelectElement;
   const pixelSizeEl = document.getElementById('pixelSize') as HTMLSelectElement;
+  const pixelPressureEl = document.getElementById('pixelPressure') as HTMLInputElement;
+  try {
+    pixelPressureEl.checked = localStorage.getItem('gridfacet.pixelPressure') === '1';
+  } catch {
+    pixelPressureEl.checked = false;
+  }
+  pixelPressureEl.addEventListener('change', () => {
+    try {
+      localStorage.setItem('gridfacet.pixelPressure', pixelPressureEl.checked ? '1' : '0');
+    } catch {
+      // Sin almacenamiento la elección vale solo hasta recargar.
+    }
+    pixelPressureEl.blur();
+  });
+  /** Tamaño del pincel para el punto que se está pintando: con un lápiz y «Presión», depende de cuánto aprieta. */
+  let strokePointer: { pressure: number; pointerType: string } = { pressure: 1, pointerType: 'mouse' };
+  const brushSizeNow = (): number => pressureSize(Number(pixelSizeEl.value), strokePointer.pressure, pointerKind(strokePointer.pointerType), pixelPressureEl.checked);
   const pixelActionsEl = document.getElementById('pixelActions')!;
   const pixelShapeEl = document.getElementById('pixelShape') as HTMLSelectElement;
   const pixelMirrorXEl = document.getElementById('pixelMirrorX') as HTMLInputElement;
@@ -150,7 +169,7 @@ export function createPixelPanel(host: PixelHost): PixelPanel {
 
   function applyPixelTool(stroke: NonNullable<typeof pixelStroke>, point: Vec3): void {
     const tool = pixelToolEl.value;
-    const size = Number(pixelSizeEl.value);
+    const size = brushSizeNow();
     let changed = 0;
     for (const target of stroke.targets) {
       const cell = texelAt(target.piece.faces[target.faceIndex], target.texture, target.reflect ? target.reflect(point) : point);
@@ -255,7 +274,8 @@ export function createPixelPanel(host: PixelHost): PixelPanel {
   }
 
   function startPixelStroke(event: PointerEvent): void {
-    if (multiTouch()) return;
+    if (toolBlocked(event)) return;
+    strokePointer = event;
     if (!pixelPainting() || event.button !== 0) return;
     const hit = host.castRay(event, false);
     const found = hit && !host.backdrops.includes(hit.object) ? host.findFace(hit) : undefined;
@@ -308,6 +328,7 @@ export function createPixelPanel(host: PixelHost): PixelPanel {
   }
 
   function movePixelStroke(event: PointerEvent): void {
+    strokePointer = event;
     if (pixelSelecting) {
       const hit = host.castRay(event, false);
       const found = hit ? host.findFace(hit) : undefined;
@@ -330,7 +351,7 @@ export function createPixelPanel(host: PixelHost): PixelPanel {
   /** Editor plano: la misma pintura de píxeles sobre la textura ampliada de una cara. */
   const faceEditor = new FaceEditor(document.getElementById('faceEditor')!, document.getElementById('faceCanvas') as HTMLCanvasElement, {
     tool: () => pixelToolEl.value,
-    size: () => Number(pixelSizeEl.value),
+    size: (e) => pressureSize(Number(pixelSizeEl.value), e?.pressure ?? 1, pointerKind(e?.pointerType), pixelPressureEl.checked),
     brush: brushOptions,
     color: () => host.color(),
     pickColor: (c) => host.setColor(c),
