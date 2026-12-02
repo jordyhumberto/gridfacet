@@ -57,6 +57,18 @@ Tu computadora puede hacer de servidor para que entres desde un celular o una ta
 - Ojo: mientras el servidor esté abierto, cualquiera conectado a tu wifi puede leer y guardar en esa carpeta. No hay contraseña; úsalo solo en una red de confianza.
 - El botón normal **Guardar** sigue descargando en el dispositivo desde el que lo usas.
 
+## En celular, tablet y tableta gráfica
+
+Gridfacet funciona con el dedo y el lápiz, además del ratón:
+
+- Un toque es un clic; arrastrar en vacío gira la vista; con dos dedos acercas, alejas y desplazas.
+- La barra de abajo trae Deshacer, Rehacer, Borrar, Cancelar y Confirmar, y los botones que reemplazan a Ctrl, Shift y Alt cambian según la herramienta.
+- En Malla, Girar y Escalar se hacen arrastrando el dedo y se confirman en la barra.
+- «Solo el lápiz dibuja» (Vista) hace que los dedos y la palma solo muevan la cámara; con un lápiz, «Presión» (Pintar píxeles) pinta más grueso al apretar más.
+- «Pantalla táctil» y «Calidad» (Vista) ajustan los botones y la resolución de dibujo.
+
+En un celular sirve para ver, retocar y pintar; modelar piezas complejas es más cómodo en tablet o escritorio.
+
 ## Estructura
 
 - `src/core/`: geometría y operaciones sobre piezas (corte, casco convexo, resta, extrusión, exportación…), con sus pruebas.

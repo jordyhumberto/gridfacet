@@ -738,6 +738,7 @@
           </div>
           <div class="row" title="Botones más grandes y barra táctil. Automático lo decide según tu dispositivo"><label>Pantalla táctil <select id="touchMode"><option value="auto">Automático</option><option value="on">Sí</option><option value="off">No</option></select></label></div>
           <div class="row"><label title="Con un lápiz: los dedos y la palma solo mueven la cámara, y solo el lápiz usa la herramienta"><input type="checkbox" id="penOnly" /> Solo el lápiz dibuja</label></div>
+          <div class="row" title="Media dibuja a menor resolución: va más fluido y gasta menos batería en celulares y tablets"><label>Calidad <select id="quality"><option value="high">Alta</option><option value="medium">Media</option></select></label></div>
           <div class="row" id="sizeRow" title="Tamaño de la sala: celdas por lado">
             <small>Tamaño:</small>
             <button data-size="-" title="Más pequeña">−</button>
@@ -942,6 +943,19 @@
           <dt>Navegador</dt><dd>El diálogo para elegir carpeta existe en Chrome y Edge. En otros navegadores el archivo se descarga a la carpeta de descargas.</dd>
           <dt><kbd>Ctrl</kbd>+<kbd>Z</kbd> / <kbd>Y</kbd></dt><dd>Deshacer / rehacer.</dd>
           <dt>Exportar GLB</dt><dd>“Unión por color” funde las piezas que se tocan sin caras interiores; “Una pieza por objeto” deja cada pieza como objeto aparte (útil para rigging).</dd>
+        </dl>
+        <h3>Pantalla táctil y lápiz</h3>
+        <dl>
+          <dt>Un toque</dt><dd>Es un clic: coloca, elige o pinta según la herramienta.</dd>
+          <dt>Arrastrar en vacío</dt><dd>Gira la vista. Con la casilla «Solo el lápiz dibuja», el dedo siempre mueve la cámara y solo el lápiz usa la herramienta.</dd>
+          <dt>Dos dedos</dt><dd>Acercan, alejan y desplazan la vista. Si ya habías empezado algo con un dedo, se cancela.</dd>
+          <dt>Barra de abajo</dt><dd>Deshacer, Rehacer, Borrar, Cancelar y Confirmar: hacen lo mismo que Ctrl+Z, Ctrl+Y, Supr, Esc y Enter.</dd>
+          <dt>Botones de Ctrl, Shift y Alt</dt><dd>Sobre la barra salen los botones que reemplazan a esas teclas según la herramienta (Sumar, Vertical, Arista…). Se quedan activos hasta que los vuelves a tocar.</dd>
+          <dt>Girar y Escalar en Malla</dt><dd>Toca el botón, arrastra el dedo para girar o escalar y confirma con Confirmar en la barra (Cancelar lo deshace). Mientras tanto la barra ofrece X, Y y Z para fijar el eje.</dd>
+          <dt>Solo el lápiz dibuja</dt><dd>En Vista. Los dedos y la palma solo mueven la cámara; solo el lápiz usa la herramienta.</dd>
+          <dt>Presión</dt><dd>En Pintar píxeles. Con un lápiz, apretar más pinta más grueso, hasta el tamaño elegido.</dd>
+          <dt>Pantalla táctil y Calidad</dt><dd>En Vista. «Pantalla táctil» fuerza los botones grandes y la barra, o los quita; «Calidad: Media» dibuja a menor resolución para ir más fluido en celulares y tablets.</dd>
+          <dt>Otros dispositivos…</dt><dd>En Archivo: muestra la dirección para abrir Gridfacet desde un celular o una tablet de tu wifi. «Guardar en el PC» y «Abrir del PC…» comparten proyectos en la carpeta del PC.</dd>
         </dl>
         </div>
       </div>

@@ -2555,6 +2555,28 @@ penOnlyEl.addEventListener('change', () => {
   penOnlyEl.blur();
 });
 applyDevice();
+const QUALITY_KEY = 'gridfacet.quality';
+const qualityEl = document.getElementById('quality') as HTMLSelectElement;
+/** «Media» dibuja a menor resolución (1 píxel por punto de pantalla): va más fluido y gasta menos batería. */
+function applyQuality(): void {
+  renderer.setPixelRatio(qualityEl.value === 'medium' ? 1 : Math.min(window.devicePixelRatio, 2));
+  resize();
+  wakeRender();
+}
+try {
+  qualityEl.value = localStorage.getItem(QUALITY_KEY) === 'medium' ? 'medium' : 'high';
+} catch {
+  qualityEl.value = 'high';
+}
+qualityEl.addEventListener('change', () => {
+  try {
+    localStorage.setItem(QUALITY_KEY, qualityEl.value);
+  } catch {
+    // Sin almacenamiento la elección vale solo hasta recargar.
+  }
+  applyQuality();
+  qualityEl.blur();
+});
 // En un celular el menú empieza cerrado para que se vea el modelo; en tablet y escritorio, abierto como siempre.
 if (document.body.dataset.layout === 'phone') toggleHud();
 // En un celular, elegir una herramienta o una pieza cierra el menú para dejar libre el lienzo.
@@ -2723,7 +2745,8 @@ function updateHint(): void {
   const info = MODE_INFO[mode];
   const axes = (['x', 'y', 'z'] as const).filter((axis) => symmetry[axis]).map((axis) => axis.toUpperCase());
   const text = hintText() + (axes.length > 0 ? ` · Simetría ${axes.join(' ')} activa` : '');
-  const key = `${mode}|${hintHidden}|${text}`;
+  const touchUi = document.body.classList.contains('touch');
+  const key = `${mode}|${hintHidden}|${touchUi}|${text}`;
   if (key === shownHint) return;
   shownHint = key;
   hintEl.style.setProperty('--mode', info.color);
@@ -2758,6 +2781,11 @@ function updateHint(): void {
     k.textContent = keys;
     item.append(k, ` ${what}`);
     list.append(item);
+  }
+  if (touchUi) {
+    const touchLine = document.createElement('div');
+    touchLine.textContent = 'Con el dedo: usa los botones de la barra de abajo en lugar de Ctrl, Shift y Alt';
+    list.append(touchLine);
   }
   hintEl.append(list);
 }
@@ -3189,6 +3217,12 @@ for (const type of ['pointerdown', 'pointermove', 'pointerup', 'wheel', 'keydown
   window.addEventListener(type, wakeRender, { capture: true, passive: true });
 }
 document.addEventListener('visibilitychange', wakeRender);
+applyQuality();
+// En el celular el sistema puede cerrar la pestaña en segundo plano sin avisar: se guarda la copia automática al ocultarla.
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) files.flushAutosave();
+});
+window.addEventListener('pagehide', () => files.flushAutosave());
 // El rótulo de la regla va encima del dibujo, en el punto medio entre los dos vértices.
 const rulerLabel = document.getElementById('rulerLabel')!;
 function drawRuler(): void {

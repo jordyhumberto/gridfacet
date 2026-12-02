@@ -38,6 +38,8 @@ export interface Files {
   /** Hay cambios sin guardar. */
   markDirty(): void;
   scheduleAutosave(): void;
+  /** Si hay una copia automática pendiente, la guarda ya (al ocultar la pestaña, que en el celular puede cerrarse sin avisar). */
+  flushAutosave(): void;
   syncFileName(): void;
   saveProject(asNew?: boolean): Promise<void>;
   requestOpen(): Promise<void>;
@@ -63,21 +65,28 @@ export function createFiles(host: FilesHost): Files {
   /** Cuándo se hizo la última copia automática (para la lista de «Recuperar…»). */
   const AUTOSAVE_TIME_KEY = 'gridfacet.autosave.time';
   let autosaveTimer: number | undefined;
+  function writeAutosave(): void {
+    autosaveTimer = undefined;
+    try {
+      try {
+        localStorage.setItem(AUTOSAVE_KEY, host.serialize(true));
+      } catch {
+        // Con imágenes la copia puede no caber: se guarda sin ellas antes que perder el modelo.
+        localStorage.setItem(AUTOSAVE_KEY, host.serialize(false));
+      }
+      localStorage.setItem(AUTOSAVE_TIME_KEY, String(Date.now()));
+    } catch {
+      // Sin espacio o sin acceso al almacenamiento: no se copia, pero el trabajo sigue.
+    }
+  }
   function scheduleAutosave(): void {
     window.clearTimeout(autosaveTimer);
-    autosaveTimer = window.setTimeout(() => {
-      try {
-        try {
-          localStorage.setItem(AUTOSAVE_KEY, host.serialize(true));
-        } catch {
-          // Con imágenes la copia puede no caber: se guarda sin ellas antes que perder el modelo.
-          localStorage.setItem(AUTOSAVE_KEY, host.serialize(false));
-        }
-        localStorage.setItem(AUTOSAVE_TIME_KEY, String(Date.now()));
-      } catch {
-        // Sin espacio o sin acceso al almacenamiento: no se copia, pero el trabajo sigue.
-      }
-    }, 800);
+    autosaveTimer = window.setTimeout(writeAutosave, 800);
+  }
+  function flushAutosave(): void {
+    if (autosaveTimer === undefined) return;
+    window.clearTimeout(autosaveTimer);
+    writeAutosave();
   }
   function syncFileName(): void {
     const label = `${dirty ? '● ' : ''}${fileName}`;
@@ -579,6 +588,7 @@ export function createFiles(host: FilesHost): Files {
       dirty = true;
     },
     scheduleAutosave,
+    flushAutosave,
     syncFileName,
     saveProject,
     requestOpen,
