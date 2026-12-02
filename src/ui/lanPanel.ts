@@ -60,6 +60,15 @@ export function createLanPanel(statusEl: HTMLElement): void {
       listEl.append(item);
     }
     listEl.hidden = false;
+    // Código QR de la primera dirección, para abrirla con la cámara del celular. Se carga solo si se pide, y si falla no se muestra nada.
+    const canvas = document.createElement('canvas');
+    listEl.append(canvas);
+    try {
+      const { toCanvas } = await import('qrcode');
+      await toCanvas(canvas, urls[0], { width: 180, margin: 1 });
+    } catch {
+      canvas.remove();
+    }
   }
 
   button.addEventListener('click', () => void toggle());

@@ -49,7 +49,7 @@ npx vite-node scripts/tiburon.ts
 Tu computadora puede hacer de servidor para que entres desde un celular o una tablet, sin subir nada a internet:
 
 - Arranca con `npm run dev:red` (o con `npm run servir`, que compila primero y va más fluido en móviles).
-- En el otro dispositivo abre la dirección «Network» que muestra la terminal, o la que muestra el botón **Otros dispositivos…** del panel Archivo. Los dos equipos deben estar en la misma wifi.
+- En el otro dispositivo abre la dirección «Network» que muestra la terminal, o la que muestra el botón **Otros dispositivos…** del panel Archivo (con un código QR para abrirla con la cámara del celular). Los dos equipos deben estar en la misma wifi.
 - La primera vez, Windows pregunta si permite el acceso a Node.js: acepta para redes privadas. Si el otro dispositivo no conecta, casi siempre es el cortafuegos.
 - La dirección puede cambiar otro día: vuelve a mirarla.
 - Solo funciona mientras el servidor esté abierto en tu PC, y solo dentro de tu red.
