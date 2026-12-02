@@ -630,11 +630,11 @@ Marca cada tarea al terminarla (`hecho`, `no aprobada`, `pendiente: motivo`) y a
 | 0.3 Botón «Otros dispositivos…» | hecho | | |
 | 0.4 Código QR (requiere aprobación) | pendiente: falta la aprobación del dueño para añadir `qrcode` | | |
 | 0.5 README de red local | hecho | | |
-| 1.1 Detectar modo táctil y tamaño | | | |
-| 1.2 Control «Pantalla táctil» | | | |
-| 1.3 Estilos táctiles | | | |
-| 1.4 Valores iniciales en pantallas chicas | | | |
-| 1.5 Mensajes con el menú cerrado | | | |
+| 1.1 Detectar modo táctil y tamaño | hecho | | `applyDevice()` se define junto a `toggleHud()` (no cerca de `resize()`), porque 1.4 necesita el tamaño antes; se llama ahí, y de nuevo en `resize()` |
+| 1.2 Control «Pantalla táctil» | hecho | | |
+| 1.3 Estilos táctiles | hecho | | Añadido sin estar en el plan, por fallos vistos al probar: en celular, el menú abierto deja 48 px libres para el botón «?» y 130 px abajo para la guía y la brújula; en modo táctil, un `select` con texto largo ya no ensancha el menú |
+| 1.4 Valores iniciales en pantallas chicas | hecho | | La guía empieza oculta también en tablet (todo lo que no es escritorio, ancho > 1100 px) |
+| 1.5 Mensajes con el menú cerrado | hecho | | |
 | 2.1 Modificadores virtuales | | | |
 | 2.2 Usarlos en los clics | | | |
 | 2.3 Tabla de botones por herramienta | | | |

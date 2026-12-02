@@ -18,6 +18,8 @@ import { insertModel } from './core/addModel';
 import { serializeProject } from './core/project';
 import { createFiles } from './ui/files';
 import { createLanPanel } from './ui/lanPanel';
+import { createStatusFloat } from './ui/statusFloat';
+import { isTouchUi, layoutFor, parseTouchPref } from './core/device';
 import { createKeyboard, type KeyActions } from './ui/keyboard';
 import { createPlacement } from './ui/placement';
 import { createPixelPanel } from './ui/pixelPanel';
@@ -2457,8 +2459,49 @@ const hudToggle = document.getElementById('hudToggle')!;
 function toggleHud(): void {
   hudBody.hidden = !hudBody.hidden;
   hudToggle.textContent = hudBody.hidden ? 'Mostrar menú' : 'Ocultar menú';
+  document.getElementById('hud')!.classList.toggle('closed', hudBody.hidden);
 }
 hudToggle.addEventListener('click', toggleHud);
+createStatusFloat(statusEl, hudBody);
+
+const TOUCH_KEY = 'gridfacet.touchMode';
+const touchModeEl = document.getElementById('touchMode') as HTMLSelectElement;
+/** Pone en la página si la interfaz es táctil (clase `touch`) y el tamaño de pantalla (`data-layout`): los estilos táctiles cuelgan de ahí. */
+function applyDevice(): void {
+  let saved: string | null = null;
+  try {
+    saved = localStorage.getItem(TOUCH_KEY);
+  } catch {
+    saved = null;
+  }
+  const touch = isTouchUi(parseTouchPref(saved), matchMedia('(pointer: coarse)').matches, navigator.maxTouchPoints);
+  document.body.classList.toggle('touch', touch);
+  document.body.dataset.layout = layoutFor(window.innerWidth, window.innerHeight);
+}
+try {
+  touchModeEl.value = parseTouchPref(localStorage.getItem(TOUCH_KEY));
+} catch {
+  touchModeEl.value = 'auto';
+}
+touchModeEl.addEventListener('change', () => {
+  try {
+    localStorage.setItem(TOUCH_KEY, touchModeEl.value);
+  } catch {
+    // Sin almacenamiento la elección vale solo hasta recargar.
+  }
+  applyDevice();
+  touchModeEl.blur();
+});
+applyDevice();
+// En un celular el menú empieza cerrado para que se vea el modelo; en tablet y escritorio, abierto como siempre.
+if (document.body.dataset.layout === 'phone') toggleHud();
+// En un celular, elegir una herramienta o una pieza cierra el menú para dejar libre el lienzo.
+hudBody.addEventListener('click', (e) => {
+  if (document.body.dataset.layout !== 'phone') return;
+  const button = (e.target as HTMLElement).closest('button');
+  if (!button || !button.closest('[data-tools], #pieces')) return;
+  window.setTimeout(() => !hudBody.hidden && toggleHud(), 0);
+});
 
 /** Rehacer: con un corte o relleno a medias repone el punto quitado; si no, rehace el último bloque. */
 function redo(): void {
@@ -2596,7 +2639,9 @@ function hintText(): string {
 const HINT_KEY = 'gridfacet.hintHidden';
 let hintHidden = false;
 try {
-  hintHidden = localStorage.getItem(HINT_KEY) === '1';
+  const savedHint = localStorage.getItem(HINT_KEY);
+  // Nunca se eligió: en pantallas que no son de escritorio la guía empieza oculta para no tapar el modelo.
+  hintHidden = savedHint === null ? document.body.dataset.layout !== 'desktop' : savedHint === '1';
 } catch {
   hintHidden = false;
 }
@@ -3061,6 +3106,7 @@ const referencesPanel = createReferencesPanel({
 files.stashPreviousSession();
 
 function resize(): void {
+  applyDevice();
   const { clientWidth: w, clientHeight: h } = container;
   renderer.setSize(w, h);
   camera.aspect = w / h;
