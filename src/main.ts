@@ -45,7 +45,7 @@ import type { Guides } from './core/guides';
 import { CutTool, snapPoint, type SnapOptions } from './tools/cutTool';
 import { FillTool } from './tools/fillTool';
 import { OutlineTool } from './tools/outlineTool';
-import { boundsOf, centerChange, rotateFreeChange, scaleChange } from './core/transform';
+import { boundsCentre, boundsOf, centerChange, rotateFreeChange, scaleChange } from './core/transform';
 import { connectedPieces, sizeOf } from './core/connected';
 import { bevelChange, edgeBetween, nearestEdge, type PieceEdge } from './core/bevel';
 import { buildShape, MAX_RINGS, MAX_SIDES, MIN_RINGS, MIN_SIDES, SECTIONS, SHAPES, type ShapeKind, type ShapeSpec, type SphereSection } from './core/shapes';
@@ -2896,6 +2896,19 @@ document.querySelectorAll<HTMLInputElement>('[data-symc]').forEach((input) => {
     if (Number.isFinite(value)) symmetry.center[AXIS_INDEX[input.dataset.symc as 'x' | 'y' | 'z']] = value;
     syncSymmetry();
   });
+});
+document.getElementById('symCenter')!.addEventListener('click', () => {
+  const centre = boundsCentre(selectedPieces());
+  if (!centre) {
+    statusEl.textContent = 'Elige una pieza (con Elegir) para centrar la simetría en ella';
+    return;
+  }
+  for (let i = 0; i < 3; i++) symmetry.center[i] = centre[i];
+  document.querySelectorAll<HTMLInputElement>('[data-symc]').forEach((input) => {
+    input.value = String(Math.round(symmetry.center[AXIS_INDEX[input.dataset.symc as 'x' | 'y' | 'z']] * 1000) / 1000);
+  });
+  syncSymmetry();
+  statusEl.textContent = 'Simetría centrada en la pieza elegida: los planos activos pasan por su centro';
 });
 syncSymmetry();
 setGridSize(gridSize);
