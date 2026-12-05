@@ -86,6 +86,12 @@ export function boundsOf(pieces: Piece[]): { min: Vec3; max: Vec3 } | null {
   return { min, max };
 }
 
+/** Centro de la caja que encierra las piezas (la mitad entre su mínimo y su máximo en cada eje), o null si no hay ninguna. */
+export function boundsCentre(pieces: Piece[]): Vec3 | null {
+  const box = boundsOf(pieces);
+  return box ? [(box.min[0] + box.max[0]) / 2, (box.min[1] + box.max[1]) / 2, (box.min[2] + box.max[2]) / 2] : null;
+}
+
 /** Escala el conjunto respecto al centro de su caja; los factores deben ser positivos para no invertir las caras. */
 export function scaleChange(pieces: Piece[], factors: Vec3): Change {
   const box = boundsOf(pieces);

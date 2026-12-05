@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { CATALOG, buildPiece } from './catalog';
 import { volume } from './piece';
-import { boundsOf, centerChange, mirrorChange, mirrorCopyChange,mirrorPiece, moveChange, rotateChange, rotateFreeChange, rotateQuarterChange, rotationCenter, scaleChange, translatePiece } from './transform';
+import { boundsCentre, boundsOf, centerChange, mirrorChange, mirrorCopyChange,mirrorPiece, moveChange, rotateChange, rotateFreeChange, rotateQuarterChange, rotationCenter, scaleChange, translatePiece } from './transform';
 
 const cube = (x = 0, z = 0) => buildPiece(CATALOG[0], x, 0, z, 0, 0xabcdef);
 const bounds = (piece: ReturnType<typeof cube>, axis: 0 | 1 | 2) => {
@@ -178,5 +178,20 @@ describe('giro de cuartos de vuelta', () => {
     const turned = rotateQuarterChange(bar(), 'z', 1).added;
     const back = rotateQuarterChange(turned, 'z', -1).added;
     expect(size(back)).toEqual([2, 1, 1]);
+  });
+});
+
+describe('centro de las piezas', () => {
+  it('sin piezas no hay centro', () => expect(boundsCentre([])).toBeNull());
+  it('una pieza lejos del centro del suelo tiene su propio centro', () => {
+    const piece = cube(4, -2);
+    const box = boundsOf([piece])!;
+    const centre = boundsCentre([piece])!;
+    for (let i = 0; i < 3; i++) expect(centre[i]).toBeCloseTo((box.min[i] + box.max[i]) / 2);
+    expect(centre[0]).toBeGreaterThan(3);
+  });
+  it('varias piezas: el centro de toda la caja', () => {
+    const centre = boundsCentre([cube(0, 0), cube(4, 0)])!;
+    expect(centre[0]).toBeCloseTo(boundsCentre([cube(2, 0)])![0] + 0);
   });
 });

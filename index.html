@@ -715,6 +715,7 @@
             <label><input type="checkbox" data-sym="y" /> Y</label><input type="number" inputmode="decimal" data-symc="y" step="0.5" title="Altura del plano Y" />
             <label><input type="checkbox" data-sym="z" /> Z</label><input type="number" inputmode="decimal" data-symc="z" step="0.5" title="Posición del plano Z" />
           </div>
+          <div class="row"><button id="symCenter" title="Pone los tres planos de simetría en el centro de la pieza o piezas elegidas, sin moverlas: así la simetría actúa respecto a ellas aunque no estén en el centro del suelo">Centrar en la pieza elegida</button></div>
         </section>
         <section>
           <h4><span class="title">Vista</span></h4>
@@ -916,6 +917,7 @@
           <dt>Casillas X / Y / Z</dt><dd>Las teclas <kbd>X</kbd>, <kbd>Y</kbd> y <kbd>Z</kbd> encienden y apagan la simetría en ese eje en todas las herramientas, también en Malla (no durante un arrastre, un giro o escala de Malla ni un posado). Con un eje activo, todo lo que colocas, borras, haces crecer, rellenas o cortas se repite reflejado al otro lado del plano de ese eje. Con varios ejes activos salen todas las combinaciones (X y Z: 4 copias; X, Y y Z: 8).</dd>
           <dt><kbd>X</kbd> / <kbd>Y</kbd> / <kbd>Z</kbd></dt><dd>Activan o desactivan cada eje desde el teclado.</dd>
           <dt>Números junto a cada eje</dt><dd>Posición del plano de simetría (0 en X y Z es el centro del suelo; en Y es la altura). Cada plano activo se ve como un velo de color.</dd>
+          <dt>Centrar en la pieza elegida</dt><dd>Con una o más piezas elegidas, pone los tres planos en el centro de esa pieza (sin moverla), para modelar su simetría aunque no esté en el centro del suelo. Después puedes volver a escribir los números a mano.</dd>
           <dt>Qué no refleja</dt><dd>Mover, rotar, pegar y los botones de reflejar (<kbd>M</kbd> <kbd>N</kbd> <kbd>U</kbd>) actúan solo sobre lo elegido. Al cortar con selección, solo se cortan las piezas elegidas.</dd>
         </dl>
         <h3>Cámara y vista</h3>
