@@ -140,6 +140,9 @@ const MOD_NAMES: Record<ModButton['mod'], string> = { ctrl: 'Ctrl', shift: '(?:S
 export function touchWording(text: string, mods: readonly ModButton[]): string {
   let out = text
     .replace(/\s*Atajo: tecla \S+(?: \([^)]*\))?\.?/g, '')
+    // Con el dedo no hay pieza «apuntada» antes de tocar: la marca roja solo sale mientras el dedo está sobre ella.
+    .replace(/Clic en la pieza marcada en rojo para borrarla/g, 'Toca una pieza para borrarla; «Deshacer» la devuelve')
+    .replace(/Clic para borrar la pieza marcada en rojo/g, 'Un toque borra la pieza marcada en rojo')
     .replace(/usa las teclas de la lista/g, 'usa el panel «Selección» del menú')
     .replace(/\s*\(las flechas mueven la cámara\)/g, '')
     .replace(/\bF cambia el lado/g, '«Cambiar lado» (en el menú) cambia el lado')

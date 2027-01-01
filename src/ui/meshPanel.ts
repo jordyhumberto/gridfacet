@@ -4,6 +4,8 @@ import { FACE_BEHIND, FACE_DOUBLE, FACE_UNLIT, type Piece } from '../core/piece'
 import type { Symmetry } from '../core/symmetry';
 import type { ModelScene } from '../scene';
 import { MeshTool } from '../tools/meshTool';
+import { addCaptions } from './captions';
+import { createGroupChips } from './groupChips';
 import { meshIconSvg } from './meshIcons';
 
 /** Lo que el panel de Malla necesita de la aplicación. */
@@ -44,16 +46,9 @@ export function createMeshPanel(host: MeshPanelHost): MeshPanel {
   // El icono va delante de la letra del atajo (que ya está escrita en el botón).
   for (const el of meshActionsEl.querySelectorAll<HTMLElement>('[data-icon]')) el.insertAdjacentHTML('afterbegin', meshIconSvg(el.dataset.icon!));
   // En pantalla táctil no hay ratón que enseñe el nombre al pasar: cada botón y casilla lo lleva escrito debajo (los estilos lo muestran solo ahí).
-  for (const el of meshActionsEl.querySelectorAll<HTMLElement>('button.iconBtn, label.iconToggle')) {
-    const input = el.querySelector('input');
-    const name = el.getAttribute('aria-label') ?? input?.getAttribute('aria-label');
-    if (!name) continue;
-    const cap = document.createElement('span');
-    cap.className = 'cap';
-    cap.textContent = name;
-    el.append(cap);
-    if (input?.type === 'number') el.classList.add('num');
-  }
+  addCaptions(meshActionsEl);
+  // Y son muchos botones para un menú pequeño: los grupos se ven de uno en uno, con una tira de fichas para cambiar.
+  createGroupChips(meshActionsEl, 'mesh');
   const meshDoubleEl = document.getElementById('meshDouble') as HTMLInputElement;
   /** Lo que se deja elegido en el panel de Malla se recuerda entre sesiones (sin fallar si el navegador no deja guardar). */
   const meshPref = {
