@@ -11,6 +11,8 @@ export interface ToolSheetHost {
   pieces: readonly string[];
   setMode(mode: Mode): void;
   selectPiece(index: number): void;
+  /** Abre Comandos, el buscador de acciones (con teclado, Ctrl+K). */
+  openCommands(): void;
 }
 
 export interface ToolSheet {
@@ -57,7 +59,15 @@ export function createToolSheet(host: ToolSheetHost): ToolSheet {
   const closeButton = document.createElement('button');
   closeButton.textContent = 'Cerrar';
   closeButton.addEventListener('click', close);
-  head.append(title, closeButton);
+  // Comandos solo tenía atajo de teclado: en pantalla táctil se abre desde aquí.
+  const commandsButton = document.createElement('button');
+  commandsButton.textContent = 'Buscar acción…';
+  commandsButton.title = 'Comandos: busca cualquier acción por su nombre (reflejar, alinear, guardar…) y la hace';
+  commandsButton.addEventListener('click', () => {
+    close();
+    host.openCommands();
+  });
+  head.append(title, commandsButton, closeButton);
   box.append(head);
 
   const pieces = group('Colocar una pieza');

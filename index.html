@@ -48,6 +48,12 @@
       .pcmd.active { background: #34527a; }
       .pcmd.off { opacity: 0.4; cursor: default; }
       .pcmd kbd { opacity: 0.7; font-size: 12px; }
+      /* Comandos con el dedo: arriba (el teclado de la pantalla tapa la mitad de abajo), filas altas y sin las teclas de atajo. */
+      body.touch #palette { padding-top: calc(8px + env(safe-area-inset-top)); }
+      body.touch #paletteBox { max-height: 46dvh; }
+      body.touch #paletteInput { font-size: 16px; min-height: 44px; box-sizing: border-box; }
+      body.touch .pcmd { align-items: center; min-height: 44px; box-sizing: border-box; padding: 8px 10px; font-size: 15px; }
+      body.touch .pcmd kbd { display: none; }
       #faceEditor { position: fixed; inset: 0; z-index: 24; display: flex; align-items: center; justify-content: center; padding: 16px; box-sizing: border-box; background: rgba(0, 0, 0, 0.55); }
       #faceEditor[hidden] { display: none; }
       #faceEditorBox { background: #20242d; border: 1px solid #3d4452; border-radius: 10px; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; max-width: 100%; max-height: 100%; overflow: auto; font-size: 13px; }
@@ -263,7 +269,8 @@
       #toolSheet { position: fixed; inset: 0 0 calc(var(--touchbar-h, 56px) + 6px + env(safe-area-inset-bottom)) 0; z-index: 9; display: flex; align-items: flex-end; justify-content: center; padding: 8px; box-sizing: border-box; background: rgba(0, 0, 0, 0.4); }
       #toolSheet[hidden] { display: none; }
       #toolSheetBox { width: min(440px, 100%); max-height: 100%; overflow-y: auto; box-sizing: border-box; display: flex; flex-direction: column; gap: 6px; padding: 10px; background: #20242d; border: 1px solid #3d4452; border-radius: 10px; }
-      #toolSheetBox .head { display: flex; justify-content: space-between; align-items: center; }
+      #toolSheetBox .head { display: flex; align-items: center; gap: 6px; }
+      #toolSheetBox .head b { margin-right: auto; }
       #toolSheetBox small { margin-top: 4px; color: #8b93a3; font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; }
       #toolSheetBox .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
       #toolSheetBox button { min-height: 44px; padding: 6px 8px; font-size: 14px; background: #2a2f3a; color: inherit; border: 1px solid #3d4452; border-left: 4px solid var(--mode, #3d4452); border-radius: 8px; touch-action: manipulation; }
@@ -1032,6 +1039,7 @@
           <dt>Arrastrar en vacío</dt><dd>Gira la vista. Con la casilla «Solo el lápiz dibuja», el dedo siempre mueve la cámara y solo el lápiz usa la herramienta.</dd>
           <dt>Dos dedos</dt><dd>Acercan, alejan y desplazan la vista. Si ya habías empezado algo con un dedo, se cancela.</dd>
           <dt>Textos para el dedo</dt><dd>En pantalla táctil la guía de cada herramienta es la de tocar: habla de toques y de los botones de la barra de abajo, y los botones no muestran su tecla. La lista completa de atajos de teclado sigue aquí, en la ayuda.</dd>
+          <dt>Buscar una acción</dt><dd>Toca el nombre de la herramienta (abajo) y luego «Buscar acción…»: escribe “reflejar”, “alinear” o “guardar” y toca la acción. Es lo mismo que Comandos con teclado.</dd>
           <dt>Qué hace un botón</dt><dd>Mantén pulsado un botón del menú o de la barra y sale su explicación, sin pulsarlo; toca en cualquier sitio para quitarla. En Malla y al pintar píxeles cada botón lleva su nombre bajo el icono, y los botones van por grupos: la tira de fichas de arriba cambia de grupo y «Todo» los muestra juntos.</dd>
           <dt>Menú en el celular</dt><dd>Las secciones van en pestañas (Archivo, Herramientas, Colores…): desliza la tira con el dedo y toca una. «Opciones» tiene los controles de la herramienta activa, como las operaciones de Malla. «Ampliar» lleva el menú a toda la altura; «Reducir» lo deja arriba para que se vea el modelo.</dd>
           <dt>Cambiar de herramienta</dt><dd>Toca el nombre de la herramienta (el botón de color sobre la barra): se abre el selector con las piezas de Colocar y todas las herramientas, sin abrir el menú.</dd>
