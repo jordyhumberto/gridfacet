@@ -93,6 +93,7 @@
       #faceActions input[type=number], #triRow input[type=number], #repeatRow input[type=number] { width: 48px; background: #2a2f3a; color: inherit; border: 1px solid #3d4452; border-radius: 6px; padding: 2px 4px; font-size: 12px; }
       #faceActions select { background: #2a2f3a; color: inherit; border: 1px solid #3d4452; border-radius: 6px; padding: 2px 4px; font-size: 12px; }
       #repeatRow input[type=number] { width: 40px; }
+      #meshActions input[type=number] { background: #2a2f3a; color: inherit; border: 1px solid #3d4452; border-radius: 6px; padding: 2px 4px; font-size: 12px; }
       #growActions input[type=number] { width: 56px; background: #2a2f3a; color: inherit; border: 1px solid #3d4452; border-radius: 6px; padding: 2px 4px; font-size: 12px; }
       #growActions button.active, #outlineActions button.active, #meshActions button.active, #axisRow button.active, #placeSize button.active, #slabThick button.active { background: #3b6fd4; border-color: #3b6fd4; color: #fff; }
       #placeSize input[type=number], #slabThick input[type=number] { width: 56px; background: #2a2f3a; color: inherit; border: 1px solid #3d4452; border-radius: 6px; padding: 2px 4px; font-size: 12px; }
@@ -156,20 +157,27 @@
       body.touch input, body.touch textarea { -webkit-user-select: text; user-select: text; }
       body.touch #hud button, body.touch #hud select { min-height: 40px; padding: 6px 10px; font-size: 14px; touch-action: manipulation; }
       body.touch #hud button.iconBtn { width: 44px; height: 40px; }
-      /* Malla en pantalla táctil: cada botón lleva su nombre bajo el icono (sin ratón no hay dónde leerlo) y la letra del atajo se esconde. */
+      /* Malla y píxeles en pantalla táctil: cada botón lleva su nombre bajo el icono (sin ratón no hay dónde leerlo) y la letra del atajo se esconde. */
       /* Textos que cambian con la pantalla: las teclas (.key) y lo que es solo de ratón y teclado (.deskOnly) se esconden en táctil; .touchOnly es su versión para el dedo. */
       .touchOnly { display: none; }
       body.touch .touchOnly { display: inline; }
       body.touch .key, body.touch .deskOnly { display: none; }
       #hud .cap { display: none; }
-      body.touch #hud #meshActions .meshGroup { display: grid; grid-template-columns: repeat(auto-fill, minmax(74px, 1fr)); align-items: stretch; }
-      body.touch #hud #meshActions .meshGroup > .groupTitle { grid-column: 1 / -1; }
-      body.touch #hud #meshActions button.iconBtn { width: auto; height: auto; min-height: 58px; padding: 5px 2px; gap: 3px; font-size: 0; }
-      body.touch #hud #meshActions .cap { display: block; font-size: 10.5px; line-height: 1.15; text-align: center; overflow-wrap: anywhere; }
-      body.touch #hud #meshActions .iconToggle { flex-wrap: wrap; justify-content: center; align-content: center; gap: 3px 6px; min-width: 0; min-height: 58px; padding: 5px 2px; box-sizing: border-box; border: 1px solid #3d4452; border-radius: 6px; }
-      body.touch #hud #meshActions .iconToggle .cap { flex-basis: 100%; }
-      body.touch #hud #meshActions .iconToggle.num { grid-column: span 2; }
-      body.touch #hud #meshActions .iconToggle.num input { flex: 1 1 0; min-width: 0; width: auto !important; }
+      body.touch #hud :is(#meshActions, #pixelActions) .meshGroup { display: grid; grid-template-columns: repeat(auto-fill, minmax(74px, 1fr)); align-items: stretch; }
+      body.touch #hud :is(#meshActions, #pixelActions) .meshGroup > .groupTitle { grid-column: 1 / -1; }
+      body.touch #hud :is(#meshActions, #pixelActions) button.iconBtn { flex-direction: column; width: auto; height: auto; min-height: 58px; padding: 5px 2px; gap: 3px; font-size: 0; }
+      body.touch #hud :is(#meshActions, #pixelActions) .cap { display: block; font-size: 10.5px; line-height: 1.15; text-align: center; overflow-wrap: anywhere; }
+      body.touch #hud :is(#meshActions, #pixelActions) .iconToggle { flex-wrap: wrap; justify-content: center; align-content: center; gap: 3px 6px; min-width: 0; min-height: 58px; padding: 5px 2px; box-sizing: border-box; border: 1px solid #3d4452; border-radius: 6px; }
+      body.touch #hud :is(#meshActions, #pixelActions) .iconToggle .cap { flex-basis: 100%; }
+      body.touch #hud :is(#meshActions, #pixelActions) .iconToggle.num { grid-column: span 2; }
+      body.touch #hud :is(#meshActions, #pixelActions) .iconToggle.num input { flex: 1 1 0; min-width: 0; width: auto !important; }
+      body.touch #hud #pixelActions .meshGroup > select, body.touch #hud #pixelActions .meshGroup > label:not(.iconToggle) { grid-column: span 2; }
+      /* Fichas de grupo: en táctil los grupos de Malla y de píxeles se ven de uno en uno; «Todo» los muestra juntos. */
+      .groupChips { display: none; }
+      body.touch #hud .groupChips { display: flex; flex: 1 1 100%; min-width: 0; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+      body.touch #hud .groupChips::-webkit-scrollbar { display: none; }
+      body.touch #hud .groupChips button { flex: none; white-space: nowrap; }
+      body.touch #hud :is(#meshActions, #pixelActions).chipped > .meshGroup:not(.groupOn) { display: none; }
       #touchTip { position: fixed; z-index: 30; max-width: min(320px, calc(100vw - 16px)); padding: 8px 10px; box-sizing: border-box; background: #101216; color: #e6e8ee; border: 1px solid #6c98ee; border-radius: 8px; font-size: 14px; line-height: 1.35; pointer-events: none; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5); }
       #touchTip[hidden] { display: none; }
       body.touch #hud input[type="number"], body.touch #hud input[type="text"], body.touch #hud select { font-size: 16px; min-height: 36px; }
@@ -180,6 +188,7 @@
       /* Un menú de opciones con texto largo no debe ensanchar el menú. */
       body.touch #hud label { min-width: 0; max-width: 100%; }
       body.touch #hud label select { min-width: 0; flex: 1 1 auto; max-width: 100%; }
+      body.touch #hud select { max-width: 100%; box-sizing: border-box; }
       body.touch #helpFloat { width: 44px; height: 44px; }
       body.touch #hint button { min-height: 36px; padding: 4px 12px; font-size: 14px; }
       body.touch #hud { width: min(340px, calc(100vw - 16px)); top: calc(8px + env(safe-area-inset-top)); left: calc(8px + env(safe-area-inset-left)); max-height: calc(100dvh - 22px - var(--touchbar-h, 56px) - env(safe-area-inset-top) - env(safe-area-inset-bottom)); }
@@ -486,8 +495,8 @@
             <div class="meshGroup">
               <span class="groupTitle">Patrones</span>
               <button type="button" class="iconBtn" data-pixeltool="dither" data-icon="dither" title="Tramado: pinta en damero" aria-label="Tramado"></button>
-              <button type="button" class="iconBtn" data-pixeltool="hlines" data-icon="hlines" title="Líneas horizontales" aria-label="Líneas horizontales"></button>
-              <button type="button" class="iconBtn" data-pixeltool="vlines" data-icon="vlines" title="Líneas verticales" aria-label="Líneas verticales"></button>
+              <button type="button" class="iconBtn" data-pixeltool="hlines" data-icon="hlines" data-cap="Líneas ↔" title="Líneas horizontales" aria-label="Líneas horizontales"></button>
+              <button type="button" class="iconBtn" data-pixeltool="vlines" data-icon="vlines" data-cap="Líneas ↕" title="Líneas verticales" aria-label="Líneas verticales"></button>
               <button type="button" class="iconBtn" data-pixeltool="diag" data-icon="diag" title="Diagonales" aria-label="Diagonales"></button>
               <button type="button" class="iconBtn" data-pixeltool="lattice" data-icon="lattice" title="Entramado: rejilla de líneas cruzadas" aria-label="Entramado"></button>
               <button type="button" class="iconBtn" data-pixeltool="dots" data-icon="dots" title="Puntos" aria-label="Puntos"></button>
@@ -506,13 +515,13 @@
               <button type="button" class="iconBtn" data-pixeltool="select" data-icon="select" title="Elegir región: Ctrl+C y Ctrl+V la copian y pegan" aria-label="Elegir región"></button>
               <button type="button" class="iconBtn" data-pixeltool="move" data-icon="move" title="Mover: la selección o toda la cara" aria-label="Mover"></button>
               <button type="button" class="iconBtn" id="pixelCopy" data-icon="copy" title="Copiar: la selección o toda la cara (Ctrl+C)" aria-label="Copiar"></button>
-              <button type="button" class="iconBtn" id="pixelPaste" data-icon="paste" title="Pegar (Ctrl+V)" aria-label="Pegar (Ctrl+V)"></button>
-              <button type="button" class="iconBtn" data-pixeledit="flipH" data-icon="flipH" title="Voltear de izquierda a derecha" aria-label="Voltear de izquierda a derecha"></button>
-              <button type="button" class="iconBtn" data-pixeledit="flipV" data-icon="flipV" title="Voltear de arriba abajo" aria-label="Voltear de arriba abajo"></button>
-              <button type="button" class="iconBtn" data-pixeledit="rotate" data-icon="rotate" title="Girar un cuarto de vuelta: la región debe ser cuadrada" aria-label="Girar un cuarto de vuelta"></button>
+              <button type="button" class="iconBtn" id="pixelPaste" data-icon="paste" data-cap="Pegar" title="Pegar (Ctrl+V)" aria-label="Pegar (Ctrl+V)"></button>
+              <button type="button" class="iconBtn" data-pixeledit="flipH" data-icon="flipH" data-cap="Voltear ↔" title="Voltear de izquierda a derecha" aria-label="Voltear de izquierda a derecha"></button>
+              <button type="button" class="iconBtn" data-pixeledit="flipV" data-icon="flipV" data-cap="Voltear ↕" title="Voltear de arriba abajo" aria-label="Voltear de arriba abajo"></button>
+              <button type="button" class="iconBtn" data-pixeledit="rotate" data-icon="rotate" data-cap="Girar ¼" title="Girar un cuarto de vuelta: la región debe ser cuadrada" aria-label="Girar un cuarto de vuelta"></button>
               <button type="button" class="iconBtn" data-pixeledit="outline" data-icon="outline" title="Contorno: borde de un píxel con el color elegido alrededor de lo pintado" aria-label="Contorno"></button>
-              <button type="button" class="iconBtn" data-pixeledit="lighten" data-icon="lighten" title="Aclarar un paso lo pintado" aria-label="Aclarar un paso lo pintado"></button>
-              <button type="button" class="iconBtn" data-pixeledit="darken" data-icon="darken" title="Oscurecer un paso lo pintado" aria-label="Oscurecer un paso lo pintado"></button>
+              <button type="button" class="iconBtn" data-pixeledit="lighten" data-icon="lighten" data-cap="Aclarar todo" title="Aclarar un paso lo pintado" aria-label="Aclarar un paso lo pintado"></button>
+              <button type="button" class="iconBtn" data-pixeledit="darken" data-icon="darken" data-cap="Oscurecer todo" title="Oscurecer un paso lo pintado" aria-label="Oscurecer un paso lo pintado"></button>
             </div>
             <div class="meshGroup">
               <span class="groupTitle">Pincel</span>
@@ -602,7 +611,7 @@
             <button type="button" class="iconBtn" data-mesh="symmetrize" title="Simetrizar: Con la simetría activa, deja exactamente iguales los dos lados: cada vértice se promedia con el espejo de su gemelo y los que están casi sobre el plano quedan sobre él. Actúa sobre las piezas elegidas (o todas). Los vértices que no tienen gemelo se marcan en rosa" data-icon="symmetrize" aria-label="Simetrizar"></button>
             <label class="iconToggle" title="Aplanar al soltar: Las caras de cuatro o más vértices que se salgan de su plano se marcan en naranja. Con esta casilla, al soltar un vértice las caras que toque y queden torcidas se aplanan solas (como Aplanar, tecla P): el vértice puede asentarse un poco y mover a sus vecinos"><input type="checkbox" id="meshAutoFlat" autocomplete="off" aria-label="Aplanar al soltar" /><span data-icon="autoFlat"></span></label>
             </div>
-            <div class="meshGroup">
+            <div class="meshGroup" data-chip="Aspecto">
               <span class="groupTitle">Aspecto de las caras elegidas</span>
             <label class="iconToggle" title="Doble cara: Las caras cuyos vértices están todos elegidos se ven también por detrás (hojas, cartulinas, ropa)"><input type="checkbox" id="meshDouble" aria-label="Doble cara" /><span data-icon="double"></span></label>
             <label class="iconToggle" title="Sin sombra: Las caras cuyos vértices están todos elegidos no reciben luz ni sombra: se ven con su color tal cual"><input type="checkbox" id="meshUnlit" aria-label="Sin sombra" /><span data-icon="unlit"></span></label>
@@ -1023,7 +1032,7 @@
           <dt>Arrastrar en vacío</dt><dd>Gira la vista. Con la casilla «Solo el lápiz dibuja», el dedo siempre mueve la cámara y solo el lápiz usa la herramienta.</dd>
           <dt>Dos dedos</dt><dd>Acercan, alejan y desplazan la vista. Si ya habías empezado algo con un dedo, se cancela.</dd>
           <dt>Textos para el dedo</dt><dd>En pantalla táctil la guía de cada herramienta es la de tocar: habla de toques y de los botones de la barra de abajo, y los botones no muestran su tecla. La lista completa de atajos de teclado sigue aquí, en la ayuda.</dd>
-          <dt>Qué hace un botón</dt><dd>Mantén pulsado un botón del menú o de la barra y sale su explicación, sin pulsarlo; toca en cualquier sitio para quitarla. En Malla cada botón lleva su nombre bajo el icono.</dd>
+          <dt>Qué hace un botón</dt><dd>Mantén pulsado un botón del menú o de la barra y sale su explicación, sin pulsarlo; toca en cualquier sitio para quitarla. En Malla y al pintar píxeles cada botón lleva su nombre bajo el icono, y los botones van por grupos: la tira de fichas de arriba cambia de grupo y «Todo» los muestra juntos.</dd>
           <dt>Menú en el celular</dt><dd>Las secciones van en pestañas (Archivo, Herramientas, Colores…): desliza la tira con el dedo y toca una. «Opciones» tiene los controles de la herramienta activa, como las operaciones de Malla. «Ampliar» lleva el menú a toda la altura; «Reducir» lo deja arriba para que se vea el modelo.</dd>
           <dt>Cambiar de herramienta</dt><dd>Toca el nombre de la herramienta (el botón de color sobre la barra): se abre el selector con las piezas de Colocar y todas las herramientas, sin abrir el menú.</dd>
           <dt>Barra de abajo</dt><dd>Deshacer, Rehacer, Borrar, Cancelar y Confirmar: hacen lo mismo que Ctrl+Z, Ctrl+Y, Supr, Esc y Enter.</dd>

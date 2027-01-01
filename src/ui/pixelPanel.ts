@@ -11,6 +11,8 @@ import { reflections, type Symmetry } from '../core/symmetry';
 import { pointOf, type FaceTexture } from '../core/texture';
 import type { ModelScene } from '../scene';
 import { FaceEditor } from '../tools/faceEditor';
+import { addCaptions } from './captions';
+import { createGroupChips } from './groupChips';
 import { iconSvg } from './paintIcons';
 
 /** La cara de una pieza bajo el puntero. */
@@ -103,6 +105,9 @@ export function createPixelPanel(host: PixelHost): PixelPanel {
   let lastPixelFace: { piece: Piece; faceIndex: number } | null = null;
   // Los botones con icono mandan sobre los controles ocultos (casilla de píxeles, herramienta y forma) y marcan el que está puesto.
   for (const el of pixelActionsEl.querySelectorAll<HTMLElement>('[data-icon]')) el.innerHTML = iconSvg(el.dataset.icon!);
+  // En pantalla táctil cada botón lleva su nombre bajo el icono y los grupos se ven de uno en uno (los estilos lo muestran solo ahí).
+  addCaptions(pixelActionsEl);
+  createGroupChips(pixelActionsEl, 'pixel');
   const wholeButton = document.getElementById('pixelWhole') as HTMLButtonElement;
   const toolButtons = [...pixelActionsEl.querySelectorAll<HTMLButtonElement>('button[data-pixeltool]')];
   const shapeButtons = [...pixelActionsEl.querySelectorAll<HTMLButtonElement>('button[data-brushshape]')];
