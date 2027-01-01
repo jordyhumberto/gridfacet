@@ -2213,7 +2213,7 @@ const meshButton = toolButton('mesh', 'vertices', 'Malla', 'Elige y mueve los v�
 const paintButton = toolButton('paint', 'paint', 'Pintar', 'Pinta una cara con el color elegido, o píxeles sueltos con la casilla «Píxeles»');
 const vertexButton = toolButton('vertex', 'guides', 'Punto guía', 'Añade un punto guía (un vértice de referencia que no se exporta) a la pieza elegida');
 /** Selector rápido de la pantalla táctil: las mismas piezas y herramientas, sin abrir el menú. */
-const toolSheet = createToolSheet({ mode: () => mode, piece: () => selected, pieces: CATALOG.map((def) => def.short), setMode, selectPiece });
+const toolSheet = createToolSheet({ mode: () => mode, piece: () => selected, pieces: CATALOG.map((def) => def.short), setMode, selectPiece, openCommands: () => commandPalette.open() });
 
 const cutActionsEl = document.getElementById('cutActions')!;
 function syncCutActions(): void {

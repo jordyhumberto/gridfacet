@@ -20,7 +20,7 @@ export const TOUCH_GUIDE: Record<KeyMode, [string, string][]> = {
   place: [
     ['Toque', 'colocar la pieza elegida (la lámina crece desde la cara que tocas)'],
     ['«Borrar» + toque', 'borrar la pieza que tocas'],
-    ['Nombre de la herramienta', 'tócalo para cambiar de pieza o de herramienta'],
+    ['Nombre de la herramienta', 'tócalo para cambiar de pieza o de herramienta; ahí está también «Buscar acción…», que busca cualquier acción por su nombre'],
     ['Tamaño · Pendiente · Grosor', 'en el menú, con las piezas'],
     ...VIEW,
   ],
