@@ -136,7 +136,7 @@
       #helpFloat { position: fixed; top: 8px; right: 8px; z-index: 6; width: 32px; height: 32px; border-radius: 50%; background: rgba(20, 22, 28, 0.9); color: #e6e8ee; border: 1px solid #3d4452; font-size: 16px; cursor: pointer; }
       #helpFloat:hover { background: #343b49; }
       #hud section[hidden] { display: none; }
-      #hud section.collapsed > :not(h4) { display: none; }
+      body:not([data-layout="phone"]) #hud section.collapsed > :not(h4) { display: none; }
       #hud h4 { cursor: pointer; user-select: none; }
       #hud h4::before { content: '▾'; margin-right: 5px; }
       #hud section.collapsed h4::before { content: '▸'; }
@@ -176,6 +176,33 @@
       /* Abierto, el menú deja libre arriba a la derecha (el botón «?») y abajo (la guía y la brújula). */
       body[data-layout="phone"] #hud:not(.closed) #hudHead { padding-right: 48px; }
       body[data-layout="phone"] #hud { max-height: calc(100dvh - 74px - var(--touchbar-h, 56px) - env(safe-area-inset-top) - env(safe-area-inset-bottom)); }
+      /* Menú del celular: una sección a la vez, elegida con pestañas. La cabecera y las pestañas quedan fijas y solo se desliza el contenido. */
+      #hudTabs { display: none; }
+      body[data-layout="phone"] #hud:not(.closed) #hudTabs { display: flex; align-items: center; gap: 6px; flex: none; }
+      #hudTabList { flex: 1 1 auto; min-width: 0; display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+      #hudTabList::-webkit-scrollbar { display: none; }
+      #hud #hudTabs button { flex: none; white-space: nowrap; }
+      #hud #hudTabs button[hidden] { display: none; }
+      #hud #hudTall { color: #9aa1b2; }
+      body[data-layout="phone"] #hud { overflow: hidden; }
+      body[data-layout="phone"] #hud #hudHead { flex: none; }
+      body[data-layout="phone"] #hudBody { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+      body[data-layout="phone"] #hudBody > section { flex: none; border-top: 0; padding-top: 0; }
+      body[data-layout="phone"] #hudBody > section:not(.tabOn) { display: none; }
+      body[data-layout="phone"] #hudBody > section.partTools > :not(h4):not(.toolGroup):not(#status) { display: none; }
+      body[data-layout="phone"] #hudBody > section.partOptions > .toolGroup { display: none; }
+      body[data-layout="phone"] #hud h4 { cursor: default; }
+      body[data-layout="phone"] #hud h4::before { content: none; }
+      body[data-layout="phone"] #hud h4:not(:has(input)) { display: none; }
+      /* Reducido (lo normal) deja a la vista la mitad de abajo, donde está el modelo; «Ampliar» lo lleva a toda la altura. */
+      body[data-layout="phone"] #hud:not(.closed):not(.tall) { max-height: min(max(40dvh, 250px), calc(100dvh - 74px - var(--touchbar-h, 56px) - env(safe-area-inset-top) - env(safe-area-inset-bottom))); }
+      @media (orientation: portrait) { body[data-layout="phone"].hudCovers #axisCompass { display: none; } }
+      /* Celular en horizontal: el menú es una columna a la izquierda, a toda la altura, y el modelo queda a la derecha. */
+      @media (orientation: landscape) {
+        body[data-layout="phone"] #hud:not(.closed) { width: min(360px, 48vw); max-height: calc(100dvh - 74px - var(--touchbar-h, 56px) - env(safe-area-inset-top) - env(safe-area-inset-bottom)); }
+        body[data-layout="phone"] #hud:not(.closed) #hudHead { padding-right: 0; }
+        #hud #hudTall { display: none; }
+      }
       body[data-layout="phone"] #hint { left: calc(8px + env(safe-area-inset-left)); transform: none; max-width: calc(100vw - 16px); max-height: 40vh; }
       body[data-layout="phone"] #hint.min { max-width: calc(100vw - 124px); }
       body[data-layout="phone"] #hint:not(.min) { z-index: 7; }
@@ -184,6 +211,8 @@
       body[data-layout="phone"] #hint .guide { grid-template-columns: 1fr; }
       #statusFloat { position: fixed; top: calc(8px + env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); z-index: 7; max-width: calc(100vw - 120px); padding: 6px 12px; border-radius: 8px; background: rgba(20, 22, 28, 0.92); border: 1px solid #ffb020; color: #ffb020; font-size: 13px; pointer-events: none; }
       #statusFloat[hidden] { display: none; }
+      /* En celular arriba taparía «Mostrar menú» o el menú abierto: va abajo, sobre el nombre de la herramienta. */
+      body[data-layout="phone"] #statusFloat { top: auto; bottom: calc(var(--touchbar-h, 56px) + 74px + env(safe-area-inset-bottom)); left: calc(8px + env(safe-area-inset-left)); transform: none; max-width: calc(100vw - 124px); z-index: 8; }
       /* ——— Barra táctil (fase 2 del plan táctil) ——— */
       #touchBar { position: fixed; left: 6px; right: 6px; margin: 0 auto; width: fit-content; max-width: calc(100vw - 12px); bottom: calc(6px + env(safe-area-inset-bottom)); z-index: 8; display: flex; align-items: center; gap: 6px; padding: 6px; box-sizing: border-box; background: rgba(20, 22, 28, 0.92); border: 1px solid #343944; border-radius: 10px; }
       #touchBar[hidden] { display: none; }
@@ -254,6 +283,7 @@
         <span id="fileName" title="Archivo del proyecto">Sin título</span>
         <button id="hudToggle" data-shortcut="toggleHud" title="Ocultar o mostrar el menú ({key})">Ocultar menú</button>
       </div>
+      <div id="hudTabs"><div id="hudTabList"></div><button id="hudTall">Ampliar ▾</button></div>
       <div id="hudBody">
         <section>
           <h4><span class="title">Archivo</span></h4>
@@ -773,7 +803,7 @@
             <small id="sizeLabel"></small>
           </div>
         </section>
-        <section id="references">
+        <section id="references" data-tab="Referencias">
           <h4><span class="title">Imágenes de referencia</span></h4>
           <div class="row">
             <button id="refAdd" title="Pone una imagen al fondo para modelar tomándola de referencia (no es una pieza: no se exporta ni se puede elegir)">+ Imagen</button>
@@ -976,6 +1006,7 @@
           <dt>Un toque</dt><dd>Es un clic: coloca, elige o pinta según la herramienta.</dd>
           <dt>Arrastrar en vacío</dt><dd>Gira la vista. Con la casilla «Solo el lápiz dibuja», el dedo siempre mueve la cámara y solo el lápiz usa la herramienta.</dd>
           <dt>Dos dedos</dt><dd>Acercan, alejan y desplazan la vista. Si ya habías empezado algo con un dedo, se cancela.</dd>
+          <dt>Menú en el celular</dt><dd>Las secciones van en pestañas (Archivo, Herramientas, Colores…): desliza la tira con el dedo y toca una. «Opciones» tiene los controles de la herramienta activa, como las operaciones de Malla. «Ampliar» lleva el menú a toda la altura; «Reducir» lo deja arriba para que se vea el modelo.</dd>
           <dt>Cambiar de herramienta</dt><dd>Toca el nombre de la herramienta (el botón de color sobre la barra): se abre el selector con las piezas de Colocar y todas las herramientas, sin abrir el menú.</dd>
           <dt>Barra de abajo</dt><dd>Deshacer, Rehacer, Borrar, Cancelar y Confirmar: hacen lo mismo que Ctrl+Z, Ctrl+Y, Supr, Esc y Enter.</dd>
           <dt>Botones de Ctrl, Shift y Alt</dt><dd>Sobre la barra salen los botones que reemplazan a esas teclas según la herramienta (Sumar, Vertical, Arista…). Se quedan activos hasta que los vuelves a tocar.</dd>

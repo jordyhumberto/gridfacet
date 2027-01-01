@@ -18,6 +18,7 @@ import { insertModel } from './core/addModel';
 import { serializeProject } from './core/project';
 import { createFiles } from './ui/files';
 import { createLanPanel } from './ui/lanPanel';
+import { createHudTabs } from './ui/hudTabs';
 import { createToolSheet } from './ui/toolSheet';
 import { createTouchBar } from './ui/touchBar';
 import { modAlt, modCtrl, modShift } from './core/modifiers';
@@ -2510,7 +2511,8 @@ function toggleHud(): void {
   document.getElementById('hud')!.classList.toggle('closed', hudBody.hidden);
 }
 hudToggle.addEventListener('click', toggleHud);
-createStatusFloat(statusEl, hudBody);
+createStatusFloat(statusEl);
+createHudTabs(document.getElementById('hud')!, hudBody);
 
 const TOUCH_KEY = 'gridfacet.touchMode';
 const touchModeEl = document.getElementById('touchMode') as HTMLSelectElement;
@@ -2821,7 +2823,7 @@ document.querySelectorAll<HTMLElement>('#hud section').forEach((section) => {
   const title = section.querySelector('h4 .title')?.textContent ?? '';
   section.classList.toggle('collapsed', collapsed.includes(title));
   section.querySelector('h4')!.addEventListener('click', (e) => {
-    if ((e.target as HTMLElement).closest('input')) return;
+    if ((e.target as HTMLElement).closest('input') || document.body.dataset.layout === 'phone') return;
     section.classList.toggle('collapsed');
     collapsed = [...document.querySelectorAll<HTMLElement>('#hud section.collapsed h4 .title')].map((el) => el.textContent ?? '');
     try {
