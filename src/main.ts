@@ -183,6 +183,8 @@ const pixelModeBox = document.getElementById('pixelMode') as HTMLInputElement;
 function syncTouchBar(): void {
   touchBar.sync(mode, mode === 'paint' && pixelModeBox.checked, meshTool.transforming);
 }
+// Al pasar de caras enteras a píxeles (o al revés) el primer botón de la barra cambia: «Toda la pieza» ↔ «Copiar».
+pixelModeBox.addEventListener('change', syncTouchBar);
 /** Los botones de modificador que la barra ofrece ahora: con ellos se nombran Ctrl, Shift y Alt en los textos táctiles. */
 const touchMods = (): ReturnType<typeof modButtons> => modButtons(mode, mode === 'paint' && pixelModeBox.checked);
 const files = createFiles({
