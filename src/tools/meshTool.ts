@@ -24,6 +24,14 @@ const EXTRUDE_DISTANCE = 0.5;
 /** Con Ctrl se empuja con pasos más finos. */
 /** Tiempo máximo entre dos clics para que cuenten como doble clic. */
 const DOUBLE_CLICK_MS = 400;
+/** La cara que el dedo tiene debajo al tocar: la distancia en pantalla a su centro, sus vértices y lo lejos que está de la cámara (ver `fingerFace`). */
+interface FingerFace {
+  limit: number;
+  keys: Set<string> | null;
+  distance: number;
+}
+/** Sin dedo, o sin cara debajo: los radios de agarre no se recortan. */
+const NO_FINGER: FingerFace = { limit: Infinity, keys: null, distance: Infinity };
 /** Con más vértices que estos no se dibujan todos (solo los de la selección). */
 const MAX_VISIBLE = 4000;
 /** Con imán, el giro avanza de 15° en 15° y la escala de 0,05 en 0,05. */
@@ -732,13 +740,38 @@ export class MeshTool {
     return { x: rect.left + ((v.x + 1) / 2) * rect.width, y: rect.top + ((1 - v.y) / 2) * rect.height, behind: v.z > 1 };
   }
 
-  private vertexAt(x: number, y: number): { piece: Piece; key: string; position: Vec3 } | null {
+  /**
+   * Con el dedo los radios de agarre son anchos: sobre una cara que se ve pequeña taparían la cara entera y no habría forma de elegirla.
+   * Devuelve la cara que el dedo tiene debajo: `limit` es la distancia en pantalla del toque a su centro y `keys` son sus vértices.
+   * Un vértice o un segmento de esa cara que quede más lejos que `limit` no se agarra (el toque cae «más en la cara» que en ellos), y lo que está
+   * detrás de ella se agarra solo con la puntería del ratón. Lo que está delante no cambia. Con ratón o lápiz, o sin cara debajo, no limita nada.
+   */
+  private fingerFace(x: number, y: number): FingerFace {
+    if (this.kind !== 'touch') return NO_FINGER;
+    const face = this.faceAt(x, y);
+    if (!face) return NO_FINGER;
+    const points = face.piece.faces[face.index];
+    const corners = points.map((p) => this.screenOf(p));
+    const cx = corners.reduce((sum, s) => sum + s.x, 0) / corners.length;
+    const cy = corners.reduce((sum, s) => sum + s.y, 0) / corners.length;
+    return { limit: Math.hypot(cx - x, cy - y), keys: new Set(points.map(vertexKey)), distance: face.distance };
+  }
+
+  /** Hasta qué distancia en pantalla se agarra algo con este puntero: `own` si es de la cara que el dedo tiene debajo, `at` es dónde está. */
+  private reach(base: (kind: PointerKind) => number, finger: FingerFace, own: boolean, at: Vec3): number {
+    if (!finger.keys) return base(this.kind);
+    if (own) return Math.min(base(this.kind), finger.limit);
+    const behind = this.host.camera.position.distanceTo(new THREE.Vector3(...at)) > finger.distance;
+    return behind ? Math.min(base('mouse'), finger.limit) : base(this.kind);
+  }
+
+  private vertexAt(x: number, y: number, finger = NO_FINGER): { piece: Piece; key: string; position: Vec3 } | null {
     const candidates: { entry: { piece: Piece; key: string; position: Vec3 }; d: number }[] = [];
     for (const entry of this.shown) {
       const s = this.screenOf(entry.position);
       if (s.behind) continue;
       const d = Math.hypot(s.x - x, s.y - y);
-      if (d < pickRadius(this.kind)) candidates.push({ entry, d });
+      if (d < this.reach(pickRadius, finger, finger.keys?.has(entry.key) ?? false, entry.position)) candidates.push({ entry, d });
     }
     candidates.sort((a, b) => a.d - b.d);
     // Sin «ver los de atrás», un vértice tapado por una cara no se puede agarrar.
@@ -825,12 +858,13 @@ export class MeshTool {
       return;
     }
     if (!this.active || e.button !== 0) return;
-    if (modAlt(e) && !this.vertexAt(e.clientX, e.clientY)) {
+    const finger = this.fingerFace(e.clientX, e.clientY);
+    if (modAlt(e) && !this.vertexAt(e.clientX, e.clientY, finger)) {
       // Alt+clic sobre una arista le pone un vértice nuevo (en cuartos de su largo; Ctrl lo coloca donde se hizo clic).
       if (this.splitEdgeAt(e)) this.consume(e);
       return;
     }
-    const hit = this.vertexAt(e.clientX, e.clientY);
+    const hit = this.vertexAt(e.clientX, e.clientY, finger);
     if (this.removing && hit && !modShift(e) && !modCtrl(e)) {
       // Quitar vértice: el vértice del clic es el único elegido y se quita (con simetría, su espejo también); un solo paso de deshacer.
       this.consume(e);
@@ -845,7 +879,7 @@ export class MeshTool {
     this.pendingEdge = !hit && !this.adding && !this.removing && !modCtrl(e) && !modAlt(e) && !modShift(e) ? { x: e.clientX, y: e.clientY } : null;
     if (!hit && modShift(e) && !modCtrl(e) && !modAlt(e) && !this.adding && !this.removing) {
       // Shift+clic sobre un segmento suma sus dos vértices a la elección; si ya estaban los dos, los quita (como Shift+clic en un vértice elegido).
-      const edge = this.edgeAt(e.clientX, e.clientY);
+      const edge = this.edgeAt(e.clientX, e.clientY, finger);
       if (edge) {
         this.consume(e);
         const a = vertexKey(edge.a);
@@ -1459,7 +1493,7 @@ export class MeshTool {
     this.host.modalChanged?.();
     const name = { rotate: 'Girar', scale: 'Escalar', taper: 'Afinar', twist: 'Torcer', bend: 'Curvar', push: 'Empujar cara' }[kind];
     const hint = kind === 'push' ? 'mueve el ratón en la dirección de la flecha de la cara (adelante empuja, atrás jala)' : kind === 'taper' || kind === 'twist' || kind === 'bend' ? 'mueve el ratón a los lados · 1/2/3 cambia el eje X/Y/Z (por defecto Y)' : 'mueve el ratón · 1/2/3 fija el eje X/Y/Z';
-    const tail = typeof document !== 'undefined' && document.body.classList.contains('touch') ? '· arrastra el dedo · Confirmar o Cancelar en la barra' : '· Ctrl invierte el imán · clic o Intro confirma · Esc cancela';
+    const tail = typeof document !== 'undefined' && document.body.classList.contains('touch') ? '· Confirmar o Cancelar en la barra' : '· Ctrl invierte el imán · clic o Intro confirma · Esc cancela';
     this.host.status(`${name}: ${hint} ${tail}`);
     // Afinar, Torcer y Curvar trabajan a lo largo de un eje: si la selección es plana en el eje por defecto, se dice ya, con los ejes que sí sirven.
     if (kind === 'taper' || kind === 'twist' || kind === 'bend') {
@@ -2330,7 +2364,7 @@ export class MeshTool {
   }
 
   /** El segmento más cercano al punto de la pantalla (a menos de unos píxeles —según se apunte con ratón, lápiz o dedo— y a la vista, salvo que se vean los de atrás). */
-  private edgeAt(x: number, y: number): { piece: Piece; a: Vec3; b: Vec3 } | null {
+  private edgeAt(x: number, y: number, finger = NO_FINGER): { piece: Piece; a: Vec3; b: Vec3 } | null {
     let best: { piece: Piece; a: Vec3; b: Vec3 } | null = null;
     let bestDistance = edgeRadius(this.kind);
     const seen = new Set<number>();
@@ -2348,6 +2382,7 @@ export class MeshTool {
         const d = Math.hypot(sa.x + dx * t - x, sa.y + dy * t - y);
         if (d >= bestDistance) continue;
         const at: Vec3 = [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+        if (finger.keys && d >= this.reach(edgeRadius, finger, finger.keys.has(vertexKey(a)) && finger.keys.has(vertexKey(b)), at)) continue;
         if (!this.seeBehind && this.occluded(at)) continue;
         bestDistance = d;
         best = { piece, a, b };
@@ -2360,7 +2395,7 @@ export class MeshTool {
   private clickEdge(x: number, y: number): boolean {
     // Con varias piezas a la vista y ninguna elegida, el clic sigue sirviendo para elegir una pieza (así solo se ven sus vértices); los segmentos se eligen ya dentro de ella.
     if (this.host.selectedPieces().length === 0 && new Set(this.shown.map((entry) => entry.piece.id)).size > 1) return false;
-    const edge = this.edgeAt(x, y);
+    const edge = this.edgeAt(x, y, this.fingerFace(x, y));
     if (!edge) {
       this.lastEdgeClick = null;
       return false;

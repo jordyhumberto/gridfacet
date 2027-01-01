@@ -64,6 +64,11 @@ describe('textos de ratón y teclado pasados a pantalla táctil', () => {
   it('14 elegida(s) manda al panel Selección en vez de a las teclas', () => {
     expect(touchWording('2 elegida(s): arrastra para moverlas o usa las teclas de la lista', select)).toBe('2 elegida(s): arrastra para moverlas o usa el panel «Selección» del menú');
   });
+  it('lo que con ratón se apunta, con el dedo se toca', () => {
+    expect(touchWording('Clic: apoyar esfera sobre lo que apuntas', [])).toBe('Toque: apoyar esfera sobre lo que tocas');
+    expect(touchWording('Clic en una arista (marcada en amarillo) para cortarla en chaflán', [])).toBe('Toque en una arista para cortarla en chaflán');
+    expect(touchWording('solo el cuadrito apuntado', [])).toBe('solo el cuadrito tocado');
+  });
   it('Borrar no habla de una pieza ya marcada: con el dedo no se apunta antes de tocar', () => {
     expect(touchWording('Clic en la pieza marcada en rojo para borrarla', [])).toBe('Toca una pieza para borrarla; «Deshacer» la devuelve');
     expect(touchWording('Clic para borrar la pieza marcada en rojo', [])).toBe('Un toque borra la pieza marcada en rojo');

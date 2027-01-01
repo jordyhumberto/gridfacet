@@ -170,7 +170,11 @@ export function touchWording(text: string, mods: readonly ModButton[]): string {
     .replace(/\bmueve el ratón\b/g, 'arrastra el dedo')
     .replace(/\bmoviendo el ratón\b/g, 'arrastrando el dedo')
     .replace(/\bratón\b/g, 'dedo')
-    .replace(/\bcursor\b/g, 'dedo');
+    .replace(/\bcursor\b/g, 'dedo')
+    // Con el dedo no se apunta antes de tocar, ni se ve lo que se marca al pasar por encima.
+    .replace(/\s*\(marcada en amarillo\)/g, '')
+    .replace(/\bapuntas\b/g, 'tocas')
+    .replace(/\bapuntad([oa])\b/g, 'tocad$1');
 }
 
 /**
