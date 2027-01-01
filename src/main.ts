@@ -18,6 +18,7 @@ import { insertModel } from './core/addModel';
 import { serializeProject } from './core/project';
 import { createFiles } from './ui/files';
 import { createLanPanel } from './ui/lanPanel';
+import { createToolSheet } from './ui/toolSheet';
 import { createTouchBar } from './ui/touchBar';
 import { modAlt, modCtrl, modShift } from './core/modifiers';
 import { setPenOnly, toolBlocked, touchCount, watchTouches } from './ui/touches';
@@ -2199,6 +2200,8 @@ const bevelButton = toolButton('bevel', 'faces', 'Chaflán', 'Corta una arista e
 const meshButton = toolButton('mesh', 'vertices', 'Malla', 'Elige y mueve los vértices de las piezas: estira, tuerce y modela formas libres');
 const paintButton = toolButton('paint', 'paint', 'Pintar', 'Pinta una cara con el color elegido, o píxeles sueltos con la casilla «Píxeles»');
 const vertexButton = toolButton('vertex', 'guides', 'Punto guía', 'Añade un punto guía (un vértice de referencia que no se exporta) a la pieza elegida');
+/** Selector rápido de la pantalla táctil: las mismas piezas y herramientas, sin abrir el menú. */
+const toolSheet = createToolSheet({ mode: () => mode, piece: () => selected, pieces: CATALOG.map((def) => def.short), setMode, selectPiece });
 
 const cutActionsEl = document.getElementById('cutActions')!;
 function syncCutActions(): void {
@@ -2347,6 +2350,7 @@ function syncButtons(): void {
   outlineButton.classList.toggle('active', mode === 'outline');
   vertexButton.classList.toggle('active', mode === 'vertex');
   meshButton.classList.toggle('active', mode === 'mesh');
+  toolSheet.sync();
   syncTouchBar();
 }
 syncButtons();
@@ -2756,9 +2760,20 @@ function updateHint(): void {
 
   const head = document.createElement('div');
   head.className = 'head';
-  const chip = document.createElement('b');
-  chip.textContent = info.name;
-  head.append(chip);
+  if (touchUi) {
+    // En pantalla táctil el nombre de la herramienta es un botón: abre el selector para cambiarla sin abrir el menú.
+    const pick = document.createElement('button');
+    pick.className = 'toolPick';
+    pick.textContent = `${info.name} ▾`;
+    pick.title = 'Cambiar de herramienta';
+    pick.addEventListener('click', () => toolSheet.toggle());
+    head.append(pick);
+  } else {
+    toolSheet.close();
+    const chip = document.createElement('b');
+    chip.textContent = info.name;
+    head.append(chip);
+  }
   if (!hintHidden) {
     const body = document.createElement('span');
     body.className = 'now';

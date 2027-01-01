@@ -29,6 +29,9 @@ export function createTouchBar(): TouchBar {
   const modsEl = document.getElementById('touchMods')!;
   const deleteButton = bar.querySelector<HTMLButtonElement>('[data-bar="delete"]')!;
   let shown = '';
+  // La guía, la brújula y el menú se apoyan sobre la barra: su alto se publica para los estilos (cambia entre una y dos filas).
+  const publishHeight = (): void => document.documentElement.style.setProperty('--touchbar-h', `${bar.hidden ? 0 : bar.offsetHeight}px`);
+  if (typeof ResizeObserver !== 'undefined') new ResizeObserver(publishHeight).observe(bar);
 
   bar.addEventListener('click', (e) => {
     const button = (e.target as HTMLElement).closest<HTMLButtonElement>('button[data-bar]');
@@ -43,6 +46,7 @@ export function createTouchBar(): TouchBar {
       if (key === shown) return;
       shown = key;
       bar.hidden = !touch;
+      queueMicrotask(publishHeight);
       clearVirtualMods();
       modsEl.replaceChildren();
       deleteButton.hidden = !(mode === 'select' || mode === 'mesh');
