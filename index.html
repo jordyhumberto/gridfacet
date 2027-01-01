@@ -157,6 +157,10 @@
       body.touch #hud button, body.touch #hud select { min-height: 40px; padding: 6px 10px; font-size: 14px; touch-action: manipulation; }
       body.touch #hud button.iconBtn { width: 44px; height: 40px; }
       /* Malla en pantalla táctil: cada botón lleva su nombre bajo el icono (sin ratón no hay dónde leerlo) y la letra del atajo se esconde. */
+      /* Textos que cambian con la pantalla: las teclas (.key) y lo que es solo de ratón y teclado (.deskOnly) se esconden en táctil; .touchOnly es su versión para el dedo. */
+      .touchOnly { display: none; }
+      body.touch .touchOnly { display: inline; }
+      body.touch .key, body.touch .deskOnly { display: none; }
       #hud .cap { display: none; }
       body.touch #hud #meshActions .meshGroup { display: grid; grid-template-columns: repeat(auto-fill, minmax(74px, 1fr)); align-items: stretch; }
       body.touch #hud #meshActions .meshGroup > .groupTitle { grid-column: 1 / -1; }
@@ -265,7 +269,7 @@
     <div id="marquee"></div>
     <div id="faceEditor" hidden role="dialog" aria-label="Editor de cara en plano">
       <div id="faceEditorBox">
-        <header><strong>Cara en plano</strong><small>Usa el color, la herramienta y el pincel del panel · Alt: tomar el color · Esc: cerrar</small><button id="faceEditorClose">Cerrar</button></header>
+        <header><strong>Cara en plano</strong><small>Usa el color, la herramienta y el pincel del panel<span class="deskOnly"> · Alt: tomar el color · Esc: cerrar</span></small><button id="faceEditorClose">Cerrar</button></header>
         <canvas id="faceCanvas"></canvas>
       </div>
     </div>
@@ -319,7 +323,7 @@
           <h4><span class="title">Herramientas</span></h4>
           <div class="toolGroup" id="groupCreate">
             <span class="groupTitle">Crear</span>
-            <small>Colocar: clic pone la pieza elegida (teclas 1–9)</small>
+            <small>Colocar: <span class="deskOnly">clic pone la pieza elegida (teclas 1–9)</span><span class="touchOnly">un toque pone la pieza elegida</span></small>
             <div class="row grid" id="pieces"></div>
             <div class="row" id="placeSize" title="Escala de la pieza al colocarla; en la lámina, el lado">
               <small>Tamaño</small>
@@ -520,7 +524,7 @@
               <label class="iconToggle" title="Simetría dentro de la cara: lo que pintas se repite reflejado de arriba abajo"><input type="checkbox" id="pixelMirrorY" aria-label="Simetría vertical" /><span data-icon="mirrorY"></span></label>
               <button type="button" class="iconBtn" id="pixelFlat" data-icon="flat" title="Plano: abre la última cara que tocaste ampliada (también con doble clic sobre una cara)" aria-label="Plano"></button>
             </div>
-            <small>Arrastra para pintar · Alt: tomar el color · Ctrl+Z deshace el trazo</small>
+            <small>Arrastra para pintar<span class="deskOnly"> · Alt: tomar el color · Ctrl+Z deshace el trazo</span><span class="touchOnly"> · «Tomar color» (en la barra) toma el color · «Deshacer» deshace el trazo</span></small>
           </div>
           <div class="row" id="axisRow" hidden title="Un solo control para Elegir y para Malla: con Elegir limita el arrastre de las piezas elegidas; en Malla, el de los vértices">
             <div class="axisGroup">
@@ -605,11 +609,12 @@
             <label class="iconToggle" title="Al fondo: Las caras cuyos vértices están todos elegidos se dibujan siempre por debajo de todo lo demás (huellas, sombras pintadas, fondos). Solo se ve así en el editor: el GLB no guarda el orden de dibujo"><input type="checkbox" id="meshBehind" aria-label="Al fondo" /><span data-icon="behind"></span></label>
             </div>
             <small id="meshInfo"></small>
-            <small>R: girar · T: escalar (mueve el ratón, clic confirma) · M: extruir cara · Clic en un segmento: elige sus dos vértices (doble clic: lo sigue recto) · Shift+clic en una cara: elige sus vértices · Alt+clic en una arista: vértice nuevo · Arrastra un vértice · 1/2/3 fija el eje X/Y/Z · Ctrl+arrastrar en vacío: recuadro · Ctrl al arrastrar: sin imán</small>
+            <small class="touchOnly">Toca un vértice para elegirlo y arrástralo para moverlo · Toca un segmento o una cara para elegir sus vértices · «Sumar», «Recuadro» y «Partir arista» están en la barra de abajo · Al girar o escalar, arrastra el dedo: X, Y y Z en la barra eligen el eje y «Confirmar» lo aplica</small>
+            <small class="deskOnly">R: girar · T: escalar (mueve el ratón, clic confirma) · M: extruir cara · Clic en un segmento: elige sus dos vértices (doble clic: lo sigue recto) · Shift+clic en una cara: elige sus vértices · Alt+clic en una arista: vértice nuevo · Arrastra un vértice · 1/2/3 fija el eje X/Y/Z · Ctrl+arrastrar en vacío: recuadro · Ctrl al arrastrar: sin imán</small>
           </div>
           <div class="row" id="bevelActions" hidden>
             <label title="Distancia de la arista a cada lado del chaflán, en celdas. Es el mismo tamaño que el de «Chaflán» en Malla">Tamaño <input type="number" inputmode="decimal" id="bevelSize" min="0.02" step="0.05" value="0.25" /></label>
-            <small>Clic en una arista la corta en chaflán</small>
+            <small><span class="deskOnly">Clic</span><span class="touchOnly">Un toque</span> en una arista la corta en chaflán</small>
           </div>
           <div class="row" id="faceActions" hidden>
             <select id="faceOp" title="Qué hacer con la cara">
@@ -724,7 +729,7 @@
           <div class="row">
             <button id="layerAdd" title="Crear una capa nueva; lo que coloques o crees a partir de ahora va a la capa activa">+ Capa</button>
           </div>
-          <small>Ojo: oculta. Candado: bloqueada, se ve y choca pero no se puede elegir ni modificar. Doble clic en el nombre: renombrar.</small>
+          <small>Ojo: oculta. Candado: bloqueada, se ve y choca pero no se puede elegir ni modificar. <span class="deskOnly">Doble clic</span><span class="touchOnly">Doble toque</span> en el nombre: renombrar.</small>
         </section>
         <section id="groups" hidden>
           <h4><span class="title">Grupos</span></h4>
@@ -821,7 +826,7 @@
             <input type="file" id="refFile" accept="image/*" hidden />
           </div>
           <div id="refList"></div>
-          <small>De frente, de lado o desde arriba. Se guardan dentro del proyecto. Con la vista ortográfica (teclado numérico 1, 3 y 7) se calcan fácil.</small>
+          <small>De frente, de lado o desde arriba. Se guardan dentro del proyecto.<span class="deskOnly"> Con la vista ortográfica (teclado numérico 1, 3 y 7) se calcan fácil.</span></small>
         </section>
         <section>
           <h4><span class="title">Exportar</span></h4>
@@ -1017,6 +1022,7 @@
           <dt>Un toque</dt><dd>Es un clic: coloca, elige o pinta según la herramienta.</dd>
           <dt>Arrastrar en vacío</dt><dd>Gira la vista. Con la casilla «Solo el lápiz dibuja», el dedo siempre mueve la cámara y solo el lápiz usa la herramienta.</dd>
           <dt>Dos dedos</dt><dd>Acercan, alejan y desplazan la vista. Si ya habías empezado algo con un dedo, se cancela.</dd>
+          <dt>Textos para el dedo</dt><dd>En pantalla táctil la guía de cada herramienta es la de tocar: habla de toques y de los botones de la barra de abajo, y los botones no muestran su tecla. La lista completa de atajos de teclado sigue aquí, en la ayuda.</dd>
           <dt>Qué hace un botón</dt><dd>Mantén pulsado un botón del menú o de la barra y sale su explicación, sin pulsarlo; toca en cualquier sitio para quitarla. En Malla cada botón lleva su nombre bajo el icono.</dd>
           <dt>Menú en el celular</dt><dd>Las secciones van en pestañas (Archivo, Herramientas, Colores…): desliza la tira con el dedo y toca una. «Opciones» tiene los controles de la herramienta activa, como las operaciones de Malla. «Ampliar» lleva el menú a toda la altura; «Reducir» lo deja arriba para que se vea el modelo.</dd>
           <dt>Cambiar de herramienta</dt><dd>Toca el nombre de la herramienta (el botón de color sobre la barra): se abre el selector con las piezas de Colocar y todas las herramientas, sin abrir el menú.</dd>

@@ -22,6 +22,9 @@ import { createHudTabs } from './ui/hudTabs';
 import { createToolSheet } from './ui/toolSheet';
 import { createTouchBar } from './ui/touchBar';
 import { setupTouchTip } from './ui/touchTip';
+import { keySpan, markKeyHints } from './ui/keyHints';
+import { modButtons } from './core/touchBar';
+import { TOUCH_GUIDE, touchWording } from './core/touchText';
 import { modAlt, modCtrl, modShift } from './core/modifiers';
 import { setPenOnly, toolBlocked, touchCount, watchTouches } from './ui/touches';
 import { createStatusFloat } from './ui/statusFloat';
@@ -180,6 +183,8 @@ const pixelModeBox = document.getElementById('pixelMode') as HTMLInputElement;
 function syncTouchBar(): void {
   touchBar.sync(mode, mode === 'paint' && pixelModeBox.checked, meshTool.transforming);
 }
+/** Los botones de modificador que la barra ofrece ahora: con ellos se nombran Ctrl, Shift y Alt en los textos táctiles. */
+const touchMods = (): ReturnType<typeof modButtons> => modButtons(mode, mode === 'paint' && pixelModeBox.checked);
 const files = createFiles({
   model,
   statusEl,
@@ -1543,6 +1548,8 @@ axisRowEl.querySelectorAll<HTMLButtonElement>('button[data-axis]').forEach((butt
   }),
 );
 applyShortcutLabels();
+// Las teclas escritas al final de los botones («Cortar (Enter)») se esconden en pantalla táctil.
+markKeyHints(document.getElementById('hud')!);
 const meshPanel = createMeshPanel({
   scene3d,
   camera,
@@ -2172,7 +2179,7 @@ const toolGroupEls = Object.fromEntries(TOOL_GROUPS.map((name) => [name, documen
 const piecesEl = document.getElementById('pieces')!;
 const pieceButtons = CATALOG.map((def, i) => {
   const button = document.createElement('button');
-  button.textContent = `${(i + 1) % 10} ${def.short}`;
+  button.append(keySpan(`${(i + 1) % 10} `), def.short);
   button.title = def.name;
   button.addEventListener('click', () => selectPiece(i));
   piecesEl.appendChild(button);
@@ -2182,7 +2189,8 @@ const pieceButtons = CATALOG.map((def, i) => {
 function toolButton(tool: KeyMode, group: ToolGroup, label: string, title?: string): HTMLButtonElement {
   const button = document.createElement('button');
   const key = toolKey(tool);
-  button.textContent = key ? `${key.toUpperCase()} ${label}` : label;
+  if (key) button.append(keySpan(`${key.toUpperCase()} `));
+  button.append(label);
   if (title) button.title = title;
   button.addEventListener('click', () => setMode(mode === tool ? 'place' : tool));
   toolGroupEls[group].appendChild(button);
@@ -2513,8 +2521,15 @@ function toggleHud(): void {
 }
 hudToggle.addEventListener('click', toggleHud);
 createStatusFloat(statusEl);
+// Los mensajes de estado están escritos para ratón y teclado («clic», «Ctrl+clic»): en pantalla táctil se pasan a palabras de toque al escribirse.
+new MutationObserver(() => {
+  if (!document.body.classList.contains('touch')) return;
+  const text = statusEl.textContent ?? '';
+  const worded = touchWording(text, touchMods());
+  if (worded !== text) statusEl.textContent = worded;
+}).observe(statusEl, { childList: true, characterData: true, subtree: true });
 createHudTabs(document.getElementById('hud')!, hudBody);
-setupTouchTip();
+setupTouchTip((text) => touchWording(text, touchMods()));
 
 const TOUCH_KEY = 'gridfacet.touchMode';
 const touchModeEl = document.getElementById('touchMode') as HTMLSelectElement;
@@ -2752,8 +2767,8 @@ let shownHint = '';
 function updateHint(): void {
   const info = MODE_INFO[mode];
   const axes = (['x', 'y', 'z'] as const).filter((axis) => symmetry[axis]).map((axis) => axis.toUpperCase());
-  const text = hintText() + (axes.length > 0 ? ` · Simetría ${axes.join(' ')} activa` : '');
   const touchUi = document.body.classList.contains('touch');
+  const text = (touchUi ? touchWording(hintText(), touchMods()) : hintText()) + (axes.length > 0 ? ` · Simetría ${axes.join(' ')} activa` : '');
   const key = `${mode}|${hintHidden}|${touchUi}|${text}`;
   if (key === shownHint) return;
   shownHint = key;
@@ -2794,17 +2809,12 @@ function updateHint(): void {
 
   const list = document.createElement('div');
   list.className = 'guide';
-  for (const [keys, what] of GUIDE[mode]) {
+  for (const [keys, what] of touchUi ? TOUCH_GUIDE[mode] : GUIDE[mode]) {
     const item = document.createElement('div');
     const k = document.createElement('kbd');
     k.textContent = keys;
     item.append(k, ` ${what}`);
     list.append(item);
-  }
-  if (touchUi) {
-    const touchLine = document.createElement('div');
-    touchLine.textContent = 'Con el dedo: usa los botones de la barra de abajo en lugar de Ctrl, Shift y Alt. Mantén pulsado un botón del menú para ver qué hace';
-    list.append(touchLine);
   }
   hintEl.append(list);
 }
