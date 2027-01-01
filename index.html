@@ -167,7 +167,7 @@
       body.touch #hud label select { min-width: 0; flex: 1 1 auto; max-width: 100%; }
       body.touch #helpFloat { width: 44px; height: 44px; }
       body.touch #hint button { min-height: 36px; padding: 4px 12px; font-size: 14px; }
-      body.touch #hud { width: min(340px, calc(100vw - 16px)); top: calc(8px + env(safe-area-inset-top)); left: calc(8px + env(safe-area-inset-left)); max-height: calc(100dvh - 16px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); }
+      body.touch #hud { width: min(340px, calc(100vw - 16px)); top: calc(8px + env(safe-area-inset-top)); left: calc(8px + env(safe-area-inset-left)); max-height: calc(100dvh - 22px - var(--touchbar-h, 56px) - env(safe-area-inset-top) - env(safe-area-inset-bottom)); }
       body[data-layout="phone"] #faceEditor { padding: 8px; }
       body[data-layout="phone"] #faceEditorBox { padding: 8px; box-sizing: border-box; }
       body[data-layout="phone"] #faceCanvas { max-width: 100%; height: auto !important; }
@@ -175,25 +175,47 @@
       body[data-layout="phone"] #hud.closed { width: auto; max-width: calc(100vw - 72px); }
       /* Abierto, el menú deja libre arriba a la derecha (el botón «?») y abajo (la guía y la brújula). */
       body[data-layout="phone"] #hud:not(.closed) #hudHead { padding-right: 48px; }
-      body[data-layout="phone"] #hud { max-height: calc(100dvh - 130px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); }
-      body[data-layout="phone"] #hint { left: 50%; max-width: calc(100vw - 16px); max-height: 40vh; }
+      body[data-layout="phone"] #hud { max-height: calc(100dvh - 74px - var(--touchbar-h, 56px) - env(safe-area-inset-top) - env(safe-area-inset-bottom)); }
+      body[data-layout="phone"] #hint { left: calc(8px + env(safe-area-inset-left)); transform: none; max-width: calc(100vw - 16px); max-height: 40vh; }
+      body[data-layout="phone"] #hint.min { max-width: calc(100vw - 124px); }
+      body[data-layout="phone"] #hint:not(.min) { z-index: 7; }
+      body[data-layout="phone"] #hint .head { flex-wrap: wrap; }
+      body[data-layout="phone"] #hint .now { order: 3; flex-basis: 100%; }
       body[data-layout="phone"] #hint .guide { grid-template-columns: 1fr; }
       #statusFloat { position: fixed; top: calc(8px + env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); z-index: 7; max-width: calc(100vw - 120px); padding: 6px 12px; border-radius: 8px; background: rgba(20, 22, 28, 0.92); border: 1px solid #ffb020; color: #ffb020; font-size: 13px; pointer-events: none; }
       #statusFloat[hidden] { display: none; }
       /* ——— Barra táctil (fase 2 del plan táctil) ——— */
-      #touchBar { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(6px + env(safe-area-inset-bottom)); z-index: 8; display: flex; gap: 6px; padding: 6px; max-width: calc(100vw - 12px); overflow-x: auto; box-sizing: border-box; background: rgba(20, 22, 28, 0.92); border: 1px solid #343944; border-radius: 10px; }
+      #touchBar { position: fixed; left: 6px; right: 6px; margin: 0 auto; width: fit-content; max-width: calc(100vw - 12px); bottom: calc(6px + env(safe-area-inset-bottom)); z-index: 8; display: flex; align-items: center; gap: 6px; padding: 6px; box-sizing: border-box; background: rgba(20, 22, 28, 0.92); border: 1px solid #343944; border-radius: 10px; }
       #touchBar[hidden] { display: none; }
       #touchBar button { flex: none; min-height: 44px; min-width: 44px; padding: 6px 12px; font-size: 14px; background: #2a2f3a; color: inherit; border: 1px solid #3d4452; border-radius: 8px; touch-action: manipulation; }
       #touchBar button[hidden] { display: none; }
       #touchBar button.active { background: #3b6fd4; border-color: #6c98ee; }
-      #touchMods { display: flex; gap: 6px; }
-      #touchBar { scrollbar-width: none; }
-      #touchBar::-webkit-scrollbar { display: none; }
-      body[data-layout="phone"] #touchBar { gap: 4px; padding: 5px; }
-      body[data-layout="phone"] #touchMods { gap: 4px; }
-      body[data-layout="phone"] #touchBar button { padding: 6px 7px; font-size: 13px; }
-      body.touch #hint { bottom: calc(70px + env(safe-area-inset-bottom)); }
-      body.touch #axisCompass { bottom: calc(70px + env(safe-area-inset-bottom)); }
+      #touchMods, #touchFixed { display: flex; gap: 6px; flex: none; }
+      #touchMods { flex: 0 1 auto; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+      #touchMods::-webkit-scrollbar { display: none; }
+      #touchMods { padding-right: 6px; border-right: 1px solid #3d4452; }
+      #touchMods:empty { display: none; }
+      @media (max-width: 760px) {
+        #touchBar { flex-direction: column; align-items: stretch; gap: 5px; padding: 5px; width: auto; max-width: 560px; }
+        #touchMods { flex: none; gap: 4px; padding: 0 0 5px; border-right: none; border-bottom: 1px solid #3d4452; }
+        #touchMods > :first-child { margin-left: auto; }
+        #touchMods > :last-child { margin-right: auto; }
+        #touchFixed { gap: 4px; }
+        #touchBar button { padding: 6px 7px; font-size: 13px; }
+        #touchFixed button { flex: 1 1 0; }
+      }
+      body.touch #hint { bottom: calc(var(--touchbar-h, 56px) + 14px + env(safe-area-inset-bottom)); }
+      body.touch #axisCompass { bottom: calc(var(--touchbar-h, 56px) + 14px + env(safe-area-inset-bottom)); }
+      #hint button.toolPick { margin-left: 0; background: var(--mode, #3b6fd4); color: #101216; border-color: transparent; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; }
+      #toolSheet { position: fixed; inset: 0 0 calc(var(--touchbar-h, 56px) + 6px + env(safe-area-inset-bottom)) 0; z-index: 9; display: flex; align-items: flex-end; justify-content: center; padding: 8px; box-sizing: border-box; background: rgba(0, 0, 0, 0.4); }
+      #toolSheet[hidden] { display: none; }
+      #toolSheetBox { width: min(440px, 100%); max-height: 100%; overflow-y: auto; box-sizing: border-box; display: flex; flex-direction: column; gap: 6px; padding: 10px; background: #20242d; border: 1px solid #3d4452; border-radius: 10px; }
+      #toolSheetBox .head { display: flex; justify-content: space-between; align-items: center; }
+      #toolSheetBox small { margin-top: 4px; color: #8b93a3; font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; }
+      #toolSheetBox .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+      #toolSheetBox button { min-height: 44px; padding: 6px 8px; font-size: 14px; background: #2a2f3a; color: inherit; border: 1px solid #3d4452; border-left: 4px solid var(--mode, #3d4452); border-radius: 8px; touch-action: manipulation; }
+      #toolSheetBox .head button { min-height: 36px; border-left-width: 1px; }
+      #toolSheetBox button.active { background: #3b6fd4; border-color: #6c98ee; border-left-color: var(--mode, #6c98ee); }
     </style>
   </head>
   <body>
@@ -217,13 +239,16 @@
     <canvas id="axisCompass" width="96" height="96" title="Hacia dónde apunta cada eje desde tu vista (X rojo, Y verde, Z azul). Clic en una letra: mirar desde ese eje"></canvas>
     <button id="helpFloat" data-shortcut="help" title="Ayuda y atajos ({key})">?</button>
     <div id="touchBar" hidden>
-      <button data-bar="undo" title="Deshacer">Deshacer</button>
-      <button data-bar="redo" title="Rehacer">Rehacer</button>
-      <span id="touchMods"></span>
-      <button data-bar="delete" title="Borrar lo elegido">Borrar</button>
-      <button data-bar="cancel" title="Cancelar lo que tienes a medias">Cancelar</button>
-      <button data-bar="confirm" title="Confirmar o aplicar">Confirmar</button>
+      <div id="touchMods"></div>
+      <div id="touchFixed">
+        <button data-bar="undo" title="Deshacer">Deshacer</button>
+        <button data-bar="redo" title="Rehacer">Rehacer</button>
+        <button data-bar="delete" title="Borrar lo elegido">Borrar</button>
+        <button data-bar="cancel" title="Cancelar lo que tienes a medias">Cancelar</button>
+        <button data-bar="confirm" title="Confirmar o aplicar">Confirmar</button>
+      </div>
     </div>
+    <div id="toolSheet" hidden><div id="toolSheetBox"></div></div>
     <div id="hud">
       <div class="row" id="hudHead">
         <span id="fileName" title="Archivo del proyecto">Sin título</span>
@@ -951,6 +976,7 @@
           <dt>Un toque</dt><dd>Es un clic: coloca, elige o pinta según la herramienta.</dd>
           <dt>Arrastrar en vacío</dt><dd>Gira la vista. Con la casilla «Solo el lápiz dibuja», el dedo siempre mueve la cámara y solo el lápiz usa la herramienta.</dd>
           <dt>Dos dedos</dt><dd>Acercan, alejan y desplazan la vista. Si ya habías empezado algo con un dedo, se cancela.</dd>
+          <dt>Cambiar de herramienta</dt><dd>Toca el nombre de la herramienta (el botón de color sobre la barra): se abre el selector con las piezas de Colocar y todas las herramientas, sin abrir el menú.</dd>
           <dt>Barra de abajo</dt><dd>Deshacer, Rehacer, Borrar, Cancelar y Confirmar: hacen lo mismo que Ctrl+Z, Ctrl+Y, Supr, Esc y Enter.</dd>
           <dt>Botones de Ctrl, Shift y Alt</dt><dd>Sobre la barra salen los botones que reemplazan a esas teclas según la herramienta (Sumar, Vertical, Arista…). Se quedan activos hasta que los vuelves a tocar.</dd>
           <dt>Girar y Escalar en Malla</dt><dd>Toca el botón, arrastra el dedo para girar o escalar y confirma con Confirmar en la barra (Cancelar lo deshace). Mientras tanto la barra ofrece X, Y y Z para fijar el eje.</dd>
