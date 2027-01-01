@@ -66,6 +66,7 @@ Gridfacet funciona con el dedo y el lápiz, además del ratón:
 - Tocar el nombre de la herramienta (sobre la barra) abre el selector de piezas y herramientas, sin abrir el menú.
 - En un celular el menú va por pestañas (Archivo, Herramientas, Opciones, Colores…) y empieza reducido para que se vea el modelo; «Ampliar» lo lleva a toda la altura. En horizontal es una columna a la izquierda.
 - En Malla, Girar y Escalar se hacen arrastrando el dedo y se confirman en la barra.
+- En Malla cada botón lleva su nombre bajo el icono, y mantener pulsado cualquier botón del menú o de la barra muestra su explicación sin pulsarlo.
 - «Solo el lápiz dibuja» (Vista) hace que los dedos y la palma solo muevan la cámara; con un lápiz, «Presión» (Pintar píxeles) pinta más grueso al apretar más.
 - «Pantalla táctil» y «Calidad» (Vista) ajustan los botones y la resolución de dibujo.
 

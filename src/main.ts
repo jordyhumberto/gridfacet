@@ -21,6 +21,7 @@ import { createLanPanel } from './ui/lanPanel';
 import { createHudTabs } from './ui/hudTabs';
 import { createToolSheet } from './ui/toolSheet';
 import { createTouchBar } from './ui/touchBar';
+import { setupTouchTip } from './ui/touchTip';
 import { modAlt, modCtrl, modShift } from './core/modifiers';
 import { setPenOnly, toolBlocked, touchCount, watchTouches } from './ui/touches';
 import { createStatusFloat } from './ui/statusFloat';
@@ -2513,6 +2514,7 @@ function toggleHud(): void {
 hudToggle.addEventListener('click', toggleHud);
 createStatusFloat(statusEl);
 createHudTabs(document.getElementById('hud')!, hudBody);
+setupTouchTip();
 
 const TOUCH_KEY = 'gridfacet.touchMode';
 const touchModeEl = document.getElementById('touchMode') as HTMLSelectElement;
@@ -2801,7 +2803,7 @@ function updateHint(): void {
   }
   if (touchUi) {
     const touchLine = document.createElement('div');
-    touchLine.textContent = 'Con el dedo: usa los botones de la barra de abajo en lugar de Ctrl, Shift y Alt';
+    touchLine.textContent = 'Con el dedo: usa los botones de la barra de abajo en lugar de Ctrl, Shift y Alt. Mantén pulsado un botón del menú para ver qué hace';
     list.append(touchLine);
   }
   hintEl.append(list);
