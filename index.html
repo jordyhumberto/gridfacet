@@ -156,7 +156,18 @@
       body.touch input, body.touch textarea { -webkit-user-select: text; user-select: text; }
       body.touch #hud button, body.touch #hud select { min-height: 40px; padding: 6px 10px; font-size: 14px; touch-action: manipulation; }
       body.touch #hud button.iconBtn { width: 44px; height: 40px; }
-      body.touch #hud #meshActions button.iconBtn { height: 46px; font-size: 10px; }
+      /* Malla en pantalla táctil: cada botón lleva su nombre bajo el icono (sin ratón no hay dónde leerlo) y la letra del atajo se esconde. */
+      #hud .cap { display: none; }
+      body.touch #hud #meshActions .meshGroup { display: grid; grid-template-columns: repeat(auto-fill, minmax(74px, 1fr)); align-items: stretch; }
+      body.touch #hud #meshActions .meshGroup > .groupTitle { grid-column: 1 / -1; }
+      body.touch #hud #meshActions button.iconBtn { width: auto; height: auto; min-height: 58px; padding: 5px 2px; gap: 3px; font-size: 0; }
+      body.touch #hud #meshActions .cap { display: block; font-size: 10.5px; line-height: 1.15; text-align: center; overflow-wrap: anywhere; }
+      body.touch #hud #meshActions .iconToggle { flex-wrap: wrap; justify-content: center; align-content: center; gap: 3px 6px; min-width: 0; min-height: 58px; padding: 5px 2px; box-sizing: border-box; border: 1px solid #3d4452; border-radius: 6px; }
+      body.touch #hud #meshActions .iconToggle .cap { flex-basis: 100%; }
+      body.touch #hud #meshActions .iconToggle.num { grid-column: span 2; }
+      body.touch #hud #meshActions .iconToggle.num input { flex: 1 1 0; min-width: 0; width: auto !important; }
+      #touchTip { position: fixed; z-index: 30; max-width: min(320px, calc(100vw - 16px)); padding: 8px 10px; box-sizing: border-box; background: #101216; color: #e6e8ee; border: 1px solid #6c98ee; border-radius: 8px; font-size: 14px; line-height: 1.35; pointer-events: none; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5); }
+      #touchTip[hidden] { display: none; }
       body.touch #hud input[type="number"], body.touch #hud input[type="text"], body.touch #hud select { font-size: 16px; min-height: 36px; }
       body.touch #hud input[type="checkbox"] { width: 22px; height: 22px; }
       body.touch #hud input[type="color"] { width: 44px; height: 40px; }
@@ -1006,6 +1017,7 @@
           <dt>Un toque</dt><dd>Es un clic: coloca, elige o pinta según la herramienta.</dd>
           <dt>Arrastrar en vacío</dt><dd>Gira la vista. Con la casilla «Solo el lápiz dibuja», el dedo siempre mueve la cámara y solo el lápiz usa la herramienta.</dd>
           <dt>Dos dedos</dt><dd>Acercan, alejan y desplazan la vista. Si ya habías empezado algo con un dedo, se cancela.</dd>
+          <dt>Qué hace un botón</dt><dd>Mantén pulsado un botón del menú o de la barra y sale su explicación, sin pulsarlo; toca en cualquier sitio para quitarla. En Malla cada botón lleva su nombre bajo el icono.</dd>
           <dt>Menú en el celular</dt><dd>Las secciones van en pestañas (Archivo, Herramientas, Colores…): desliza la tira con el dedo y toca una. «Opciones» tiene los controles de la herramienta activa, como las operaciones de Malla. «Ampliar» lleva el menú a toda la altura; «Reducir» lo deja arriba para que se vea el modelo.</dd>
           <dt>Cambiar de herramienta</dt><dd>Toca el nombre de la herramienta (el botón de color sobre la barra): se abre el selector con las piezas de Colocar y todas las herramientas, sin abrir el menú.</dd>
           <dt>Barra de abajo</dt><dd>Deshacer, Rehacer, Borrar, Cancelar y Confirmar: hacen lo mismo que Ctrl+Z, Ctrl+Y, Supr, Esc y Enter.</dd>
