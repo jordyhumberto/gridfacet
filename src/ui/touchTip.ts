@@ -4,7 +4,8 @@ import { HOLD_MS, HOLD_SLOP, tipPosition } from '../core/touchTip';
 /** Tras soltar, el navegador aún puede mandar el clic del toque: durante este rato se descarta. */
 const SWALLOW_MS = 700;
 
-export function setupTouchTip(): void {
+/** `wording` pasa la explicación, escrita para ratón y teclado, a palabras de pantalla táctil. */
+export function setupTouchTip(wording: (text: string) => string = (text) => text): void {
   const tip = document.createElement('div');
   tip.id = 'touchTip';
   tip.hidden = true;
@@ -28,7 +29,7 @@ export function setupTouchTip(): void {
   function show(owner: HTMLElement): void {
     const text = owner.title;
     if (text === '' || !owner.isConnected) return;
-    tip.textContent = text;
+    tip.textContent = wording(text);
     tip.style.left = '0px';
     tip.style.top = '0px';
     tip.hidden = false;
